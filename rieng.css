@@ -1,0 +1,20 @@
+/* Phần riêng của trang ôn tập HK1, nạp sau design-1.css */
+.trang{max-width:760px;padding-bottom:96px}
+.trang > *{max-width:100%}
+.trang > .card{width:100%}
+.de-card{text-align:left;align-items:flex-start;gap:8px;font:inherit;color:inherit;cursor:pointer}
+.cau{gap:12px;align-items:stretch}
+.cau .opts{width:100%}
+.hoi{font-weight:600;white-space:pre-line;margin:0}
+.anh{max-width:100%;height:auto;align-self:flex-start;background:#fff;border-radius:4px}
+.anh-chon{max-height:88px;max-width:140px;vertical-align:middle;background:#fff;border-radius:4px;padding:4px}
+.yds{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px}
+.yds > span:first-child{flex:1 1 280px}
+.opt.ds{width:auto;min-width:80px;justify-content:center}
+.ketqua{gap:8px}
+.ketqua .diem{font-size:64px;line-height:1;color:#fff}
+.ketqua .diem small{font-size:24px}
+.kt summary{cursor:pointer;min-height:44px}
+.kt summary h3{display:inline;margin:0}
+.kt li{margin-bottom:8px}
+#nav[hidden],#menuBtn[hidden]{display:none}

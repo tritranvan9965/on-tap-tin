@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi" data-theme-key="othk1-theme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+(function(){ var r=document.documentElement, k=r.getAttribute("data-theme-key")||"design-1-theme", t="light";
+  try{ if(localStorage.getItem(k)==="dark") t="dark"; }catch(e){}
+  var q=/[?&]theme=(dark|light)/.exec(location.search); if(q) t=q[1];
+  r.setAttribute("data-theme",t); })();
+</script>
+<title>Ôn tập Tin học HK1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="design-1.css">
+<link rel="stylesheet" href="rieng.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html"><span class="dot"></span>THCS Nguyễn Trường Tộ</a>
+    <nav class="topnav" id="nav" aria-label="Menu chính">
+      <a class="tlink" href="#" data-v="home">Làm đề</a>
+      <a class="tlink" href="#" data-v="kt">Kiến thức</a>
+    </nav>
+    <div class="topauth">
+      <button id="themeBtn" class="themebtn" type="button">☾</button>
+      <button id="menuBtn" class="menubtn" type="button" aria-label="Mở menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap stack trang" id="view"></main>
+<div id="thanh"></div>
+
+<div id="hoi" class="modal-ov" role="dialog" aria-modal="true" aria-labelledby="hoi-t">
+  <div class="modal">
+    <div class="modal-h"><h3 id="hoi-t">Nộp bài?</h3><button class="modal-x" aria-label="Đóng" onclick="closeModal('hoi')">×</button></div>
+    <div class="modal-b"><p id="hoi-text"></p></div>
+    <div class="modal-f"><button class="linkbtn" onclick="closeModal('hoi')">Làm tiếp</button><button class="btn btn-primary" id="nopthat">Nộp bài</button></div>
+  </div>
+</div>
+
+<script src="design-1.js"></script>
+<script src="cauhoi.js"></script>
+<script src="kienthuc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
