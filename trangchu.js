@@ -3,6 +3,8 @@
    Làm bài, game, hồ sơ, bảng vàng vẫn cần đăng nhập; HS chỉ làm bài đã giao. */
 let hocKhoi = '', hocKy = '', boChon = null;
 const hoTen = ten => ten.trim().split(/\s+/).slice(-1)[0];
+const KY_ICON = { bai: '📘', gk1: '🧭', ck1: '🏁', gk2: '🧭', ck2: '🏁' };
+const KHOI_NHAN = { '8': '8', '9': '9', '8r': '8R' };
 
 /* nhãn hạn nộp: quá hạn / sắp hết hạn / còn bao lâu */
 function nhanHan(b) {
@@ -13,55 +15,89 @@ function nhanHan(b) {
   if (ngay_ < 3) return { text: `Còn ${ngay_} ngày · hạn ${gio(b.han)}`, cls: 'warn' };
   return { text: `Còn ${ngay_} ngày · hạn ${gio(b.han)}`, cls: '' };
 }
-const heroRow = (ids, pose) => ids.map(id => `<span class="g-svg">${heroSVG(id, pose)}</span>`).join('');
+const svgHero = (id, pose, cls) => `<span class="g-svg ${cls || ''}">${heroSVG(id, pose)}</span>`;
+const svgPet = (id, pose, cls) => `<span class="g-svg g-pet ${cls || ''}">${petSVG(id, pose)}</span>`;
 
-/* danh sách bộ câu hỏi theo khối / kỳ (từ kho học liệu) */
+/* hiện dần khi cuộn (1 lần) và đếm số; tắt khi máy bật giảm chuyển động */
+function hieuUng(goc) {
+  const giam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  goc.querySelectorAll('[data-dem]').forEach(e => {
+    const dich = +e.dataset.dem; if (giam || !dich) { e.textContent = so(dich); return; }
+    const t0 = performance.now(), dt = 900; e.textContent = '0';
+    const buoc = t => { const k = Math.min(1, (t - t0) / dt); e.textContent = so(Math.round(dich * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(buoc); };
+    requestAnimationFrame(buoc);
+  });
+  const els = [...goc.querySelectorAll('.rv')];
+  if (giam || !('IntersectionObserver' in window)) return els.forEach(e => e.classList.add('in'));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  els.forEach((e, i) => { if (e.getBoundingClientRect().top < innerHeight) e.classList.add('in'); else { e.style.transitionDelay = (i % 3) * 0.09 + 's'; io.observe(e); } });
+}
+
+/* danh sách bộ câu hỏi theo khối / kỳ (từ kho học liệu), mỗi khối một màu */
 function dsBoHtml() {
   const khois = Object.keys(TEN_KHOI).filter(k => KHO.ds.some(b => b.khoi === k));
   if (!khois.includes(hocKhoi)) hocKhoi = khois.includes(ME?.khoi) ? ME.khoi : khois[0];
   const trongKhoi = KHO.ds.filter(b => b.khoi === hocKhoi), kys = Object.keys(KHO.KY).filter(k => trongKhoi.some(b => b.ky === k));
   if (hocKy && !kys.includes(hocKy)) hocKy = '';
   const ds = trongKhoi.filter(b => !hocKy || b.ky === hocKy);
-  return `<div class="tabs" role="tablist" aria-label="Khối">${khois.map(k => `<button type="button" class="tab ${k === hocKhoi ? 'on' : ''}" data-khoi="${k}" role="tab" aria-selected="${k === hocKhoi}">${TEN_KHOI[k]}</button>`).join('')}</div>
-  ${kys.length > 1 ? `<div class="tabs ky">${['', ...kys].map(k => `<button type="button" class="tab ${k === hocKy ? 'on' : ''}" data-ky="${k}">${k ? KHO.KY[k] : 'Mọi kỳ'}</button>`).join('')}</div>` : ''}
-  <div class="grid" style="width:100%">${ds.map(b => `<button type="button" class="card card-link stack de-card" data-bo="${esc(b.ma)}"><span class="kick">${esc(KHO.KY[b.ky])} · ${esc(TEN_KHOI[b.khoi])}</span><h3>${esc(b.ten)}</h3>
-    <span class="muted">${b.cau.length} câu · ${(b.chude || []).length || 1} chủ đề${(b.chude || []).some(c => c.y) ? ' · có tóm tắt kiến thức' : ''}</span></button>`).join('') || '<p class="muted">Chưa có bài học nào.</p>'}</div>`;
+  return `<div class="tabs khoi" role="tablist" aria-label="Khối">${khois.map(k => `<button type="button" class="tab k-${k} ${k === hocKhoi ? 'on' : ''}" data-khoi="${k}" role="tab" aria-selected="${k === hocKhoi}"><b class="kb">${KHOI_NHAN[k]}</b>${TEN_KHOI[k]}</button>`).join('')}</div>
+  ${kys.length > 1 ? `<div class="tabs ky">${['', ...kys].map(k => `<button type="button" class="tab ${k === hocKy ? 'on' : ''}" data-ky="${k}">${k ? KY_ICON[k] + ' ' + KHO.KY[k] : 'Mọi kỳ'}</button>`).join('')}</div>` : ''}
+  <div class="grid bo-grid" style="width:100%">${ds.map(b => `<button type="button" class="card card-link bo-card k-${b.khoi}" data-bo="${esc(b.ma)}"><span class="kb kb-lg" aria-hidden="true">${KHOI_NHAN[b.khoi]}</span>
+    <span class="bo-in"><span class="kick">${KY_ICON[b.ky]} ${esc(KHO.KY[b.ky])} · ${esc(TEN_KHOI[b.khoi])}</span><h3>${esc(b.ten)}</h3>
+    <span class="muted">${b.cau.length} câu · ${(b.chude || []).length || 1} chủ đề</span>
+    <span class="bo-go">${(b.chude || []).some(c => c.y) ? 'Xem kiến thức' : 'Xem bài'} →</span></span></button>`).join('') || '<p class="muted">Chưa có bài học nào.</p>'}</div>`;
 }
 function noiDsBo(goc, sau) {
   goc.querySelectorAll('[data-khoi]').forEach(b => b.onclick = () => { hocKhoi = b.dataset.khoi; hocKy = ''; sau(); });
   goc.querySelectorAll('[data-ky]').forEach(b => b.onclick = () => { hocKy = b.dataset.ky; sau(); });
   goc.querySelectorAll('[data-bo]').forEach(b => b.onclick = () => { boChon = b.dataset.bo; view = 'bo'; ve(); scrollTo(0, 0); });
 }
+const khungBo = () => { const lai = () => { $('#dsBo').innerHTML = dsBoHtml(); noiDsBo($('#dsBo'), lai); }; noiDsBo($('#dsBo'), lai); };
+const tieuMuc = (icon, mau, ten, dem) => `<div class="sec-h rv"><span class="sec-i" style="--sc:var(--${mau})" aria-hidden="true">${icon}</span><h2>${ten}</h2>${dem ? `<span class="pill">${dem}</span>` : ''}</div>`;
 
 /* ---------- chưa đăng nhập ---------- */
 async function veCongKhai() {
-  const ve2 = () => {
-    $('#view').innerHTML = `
-    <section class="hero card">
-      <div class="stack hero-chu"><span class="kick">Năm học 2026–2027</span><h1>Ôn tập Tin học</h1>
-        <p class="lede">Học và ôn Tin học theo từng bài. Mỗi bài thầy/cô giao là một ván Đấu trí: trả lời thật nhanh, ghi điểm, lên cấp và mở khóa nhân vật, thú cưng.</p>
-        <div class="row"><button class="btn btn-primary btn-lg" id="dnNut">Đăng nhập để làm bài</button><button class="btn btn-ghost btn-lg" id="xemHoc">Xem các bài học</button></div></div>
-      <div class="hero-art" aria-hidden="true"><div class="hero-row">${heroRow(['kai', 'mia', 'robo', 'zed'], 'happy')}</div><div class="hero-pets">${['meo', 'cun', 'tho'].map(id => `<span class="g-svg g-pet">${petSVG(id, 'happy')}</span>`).join('')}</div></div>
-    </section>
-    <div class="so-lieu" id="soKhai" hidden></div>
-    <h2>Học như thế nào?</h2>
-    <div class="grid" style="width:100%">
-      <div class="card stack"><span class="buoc">1</span><h3>Nhận bài</h3><p class="muted">Thầy/cô giao bài cho lớp. Em đăng nhập bằng tài khoản OLM để thấy bài của mình.</p></div>
-      <div class="card stack"><span class="buoc">2</span><h3>Chơi Đấu trí</h3><p class="muted">Mỗi câu có đồng hồ riêng. Đúng càng nhanh càng nhiều điểm, đúng liên tiếp được thưởng thêm.</p></div>
-      <div class="card stack"><span class="buoc">3</span><h3>Lên cấp</h3><p class="muted">Nhận XP, huy hiệu, mở khóa nhân vật và thú cưng, xem tên mình trên bảng vàng.</p></div>
+  const heroes = ['kai', 'mia', 'robo', 'zed'], pets = [['meo', 2], ['cun', 3], ['cu', 5], ['cao', 7], ['tho', 9]];
+  $('#view').innerHTML = `
+  <section class="hero2">
+    <div class="hero2-bg" aria-hidden="true"><i class="sh s1"></i><i class="sh s2"></i><i class="sh s3"></i><i class="sh s4"></i><i class="sh s5"></i></div>
+    <div class="hero2-in">
+      <div class="stack hero2-txt"><span class="chip-sun">⚡ Trí Trí · Năm học 2026–2027</span>
+        <h1>Ôn tập <em>Tin học</em><br>như chơi game</h1>
+        <p class="lede">Mỗi bài thầy/cô giao là một ván Đấu trí: trả lời thật nhanh, ghi điểm, lên cấp, mở khóa nhân vật và thú cưng.</p>
+        <div class="row"><button class="btn btn-sun btn-lg" id="dnNut">Đăng nhập để làm bài</button><a class="hero2-link" href="#bai-hoc" id="xemHoc">Xem các bài học ↓</a></div></div>
+      <div class="hero2-art" aria-hidden="true">
+        <div class="mini-game"><div class="row" style="justify-content:space-between"><span class="pill">Câu 3/10</span><b class="num mg-diem">2.150</b><span class="pill warn">🔥 chuỗi 3</span></div>
+          <div class="mg-clock"><i></i></div><div class="mg-q"></div><div class="mg-o on"></div><div class="mg-o"></div></div>
+        <div class="stage">${heroes.map((h, i) => svgHero(h, i % 2 ? 'happy' : 'idle', 'st st' + i)).join('')}</div>
+        <div class="stage-pets">${pets.slice(0, 3).map(([p]) => svgPet(p, 'happy')).join('')}</div>
+        <span class="fl f1">+500</span><span class="fl f2">⭐</span><span class="fl f3">🔥 ×3</span>
+      </div>
     </div>
-    <h2>Các bài học</h2>
-    <p class="muted" style="margin:0">Ai cũng xem được kiến thức tóm tắt. Muốn làm bài phải đăng nhập và chỉ làm bài đã được giao.</p>
-    <div id="dsBo" class="stack" style="width:100%">${dsBoHtml()}</div>`;
-    $('#dnNut').onclick = () => { view = 'dn'; ve(); scrollTo(0, 0); };
-    $('#xemHoc').onclick = () => { view = 'hoc'; ve(); scrollTo(0, 0); };
-    const lai = () => { $('#dsBo').innerHTML = dsBoHtml(); noiDsBo($('#dsBo'), lai); }; noiDsBo($('#dsBo'), lai);
-  };
-  ve2();
+  </section>
+  <div class="stats rv" id="soKhai" hidden></div>
+  <section class="rv"><div class="sec-h"><span class="sec-i" style="--sc:var(--c-indigo)" aria-hidden="true">🎮</span><h2>Học như thế nào?</h2></div>
+    <div class="grid buoc-grid">
+      <div class="card stack buoc-card"><span class="buoc" style="--sc:var(--c-blue)">1</span><h3>Nhận bài từ thầy/cô</h3><p class="muted">Đăng nhập bằng tài khoản OLM, bài được giao cho lớp em hiện ngay trên trang chủ, sắp theo hạn nộp.</p></div>
+      <div class="card stack buoc-card"><span class="buoc" style="--sc:var(--c-pink)">2</span><h3>Chơi Đấu trí</h3><p class="muted">Mỗi câu có đồng hồ riêng. Đúng càng nhanh càng nhiều điểm, đúng liên tiếp được thưởng thêm.</p></div>
+      <div class="card stack buoc-card"><span class="buoc" style="--sc:var(--c-gold)">3</span><h3>Lên cấp, mở khóa</h3><p class="muted">Nhận XP, huy hiệu, kỷ lục. Cấp càng cao càng mở thêm nhân vật và thú cưng.</p></div>
+    </div></section>
+  <section id="bai-hoc" class="rv">${'' + tieuMuc('📚', 'c-green', 'Các bài học')}
+    <p class="muted" style="margin:0 0 12px">Ai cũng xem được kiến thức tóm tắt. Muốn làm bài, em đăng nhập và làm các bài thầy/cô đã giao.</p>
+    <div id="dsBo" class="stack" style="width:100%">${dsBoHtml()}</div></section>
+  <section class="rv"><div class="sec-h"><span class="sec-i" style="--sc:var(--c-pink)" aria-hidden="true">🐾</span><h2>Bạn đồng hành</h2></div>
+    <div class="card showcase"><p class="muted" style="margin:0">Chọn nhân vật, nuôi thú cưng. Lên cấp để mở khóa thêm.</p>
+      <div class="show-row">${heroes.map(h => `<div class="show-i">${svgHero(h, 'idle')}<b>${HEROES[h]}</b><span class="pill ok">Cấp 1</span></div>`).join('')}</div>
+      <div class="show-row">${pets.map(([p, c]) => `<div class="show-i">${svgPet(p, 'idle')}<b>${PETS[p]}</b><span class="pill">Cấp ${c}</span></div>`).join('')}</div></div></section>`;
+  $('#dnNut').onclick = () => { view = 'dn'; ve(); scrollTo(0, 0); };
+  $('#xemHoc').onclick = e => { e.preventDefault(); document.getElementById('bai-hoc').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  khungBo(); hieuUng($('#view'));
   goi('cong-khai').then(k => {   // số liệu tổng hợp, không có dữ liệu cá nhân
     const e = $('#soKhai'); if (!e || !k) return;
-    e.innerHTML = `<div class="card"><span class="muted">Học sinh đã tham gia</span><b class="num">${so(k.hs_da_dung)}</b></div><div class="card"><span class="muted">Lượt làm bài</span><b class="num">${so(k.luot)}</b></div><div class="card"><span class="muted">Câu hỏi đã trả lời</span><b class="num">${so(k.cau)}</b></div>${k.lop_tich_cuc?.length ? `<div class="card"><span class="muted">Lớp tích cực nhất</span><b>${k.lop_tich_cuc.map(l => esc(l.lop)).join(' · ')}</b></div>` : ''}`;
-    e.hidden = false;
+    const o = [['👩‍🎓', 'c-blue', 'Học sinh đã tham gia', k.hs_da_dung], ['🎯', 'c-pink', 'Lượt làm bài', k.luot], ['💡', 'c-gold', 'Câu hỏi đã trả lời', k.cau]];
+    e.innerHTML = o.map(([i, m, t, n]) => `<div class="stat"><span class="stat-i" style="--sc:var(--${m})" aria-hidden="true">${i}</span><b class="num" data-dem="${n}">${so(n)}</b><span class="muted">${t}</span></div>`).join('')
+      + (k.lop_tich_cuc?.length ? `<div class="stat"><span class="stat-i" style="--sc:var(--c-green)" aria-hidden="true">🏫</span><b>${k.lop_tich_cuc.map(l => esc(l.lop)).join(' · ')}</b><span class="muted">Lớp tích cực nhất</span></div>` : '');
+    e.hidden = false; hieuUng(e);
   }).catch(() => {});
 }
 
@@ -78,37 +114,40 @@ async function veTrangChuHS() {
   const hero = h ? heroOf(h) : 'kai', pet = h?.nhan_vat?.pet || '', lv = h?.tien_cap;
   const top3 = (ds, don) => (ds || []).slice(0, 3).map((r, i) => `<li><span class="bv-h">${i + 1}</span><span class="bv-t">${esc(r.ten)} <span class="muted">· ${esc(r.lop)}</span></span><b class="num">${so(r.gia_tri)}${don || ''}</b></li>`).join('');
   $('#view').innerHTML = `
-  <section class="card card-dark chao">
-    <div class="pf-chars"><span class="g-svg">${heroSVG(hero, 'happy')}</span>${pet && PETS[pet] ? `<span class="g-svg g-pet">${petSVG(pet, 'happy')}</span>` : ''}</div>
-    <div class="stack pf-info"><span class="kick">${TEN_KHOI[ME.khoi]} · ${esc(ME.lop)}</span><h1 class="pf-ten">Chào ${esc(hoTen(ME.ten))}!</h1>
-      ${lv ? `<div class="pf-lv"><b>Cấp ${lv.lv}</b><span class="num">${so(lv.xp)} XP</span></div><div class="bar"><i style="width:${lv.pct}%"></i></div>
-      <div class="row"><span class="pill warn">🔥 ${h.so_lieu.chuoi_ngay} ngày liên tiếp</span><span class="pill">${h.thanh_tuu.length}/${TT.DS.length} huy hiệu</span><button class="btn btn-primary btn-sm" id="toiHoSo">Xem hồ sơ</button></div>` : ''}</div>
+  <section class="hero2 hero2-sm">
+    <div class="hero2-bg" aria-hidden="true"><i class="sh s1"></i><i class="sh s2"></i><i class="sh s4"></i></div>
+    <div class="hero2-in">
+      <div class="stack hero2-txt"><span class="chip-sun">${TEN_KHOI[ME.khoi]} · ${esc(ME.lop)}</span><h1>Chào <em>${esc(hoTen(ME.ten))}</em>!</h1>
+        ${lv ? `<div class="pf-lv"><b>Cấp ${lv.lv}</b><span class="num">${so(lv.xp)} XP${lv.lv >= TT.LV_MAX ? '' : ' · còn ' + so(lv.need - lv.into) + ' lên cấp ' + (lv.lv + 1)}</span></div><div class="bar" role="progressbar" aria-valuenow="${lv.pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${lv.pct}%"></i></div>
+        <div class="row"><span class="pill warn">🔥 ${h.so_lieu.chuoi_ngay} ngày liên tiếp</span><span class="pill">🎖️ ${h.thanh_tuu.length}/${TT.DS.length} huy hiệu</span><span class="pill">🎯 ${so(h.so_lieu.qok)} câu đúng</span></div>` : ''}
+        <div class="row"><button class="btn btn-ghost btn-sm hero-ghost" id="toiHoSo">Xem hồ sơ</button></div></div>
+      <div class="hero2-art hero2-art-sm" aria-hidden="true"><div class="stage">${svgHero(hero, 'happy', 'st st1 st-me')}${pet && PETS[pet] ? svgPet(pet, 'happy', 'st st2') : ''}</div><span class="fl f2">⭐</span><span class="fl f1">${chua.length ? '📌 ' + chua.length + ' bài' : '✅'}</span></div>
+    </div>
   </section>
-  <h2>Bài chưa làm ${chua.length ? `<span class="pill">${chua.length}</span>` : ''}</h2>
-  ${chua.length ? `<div class="grid" style="width:100%">${chua.map(theBai).join('')}</div>`
-    : `<div class="banner ok" style="width:100%"><b>${bai.length ? 'Em đã làm hết bài được giao!' : 'Chưa có bài nào được giao'}</b>${bai.length ? 'Khi thầy/cô giao bài mới, bài sẽ hiện ngay ở đây. Em có thể xem lại kiến thức ở mục "Bài học".' : 'Khi thầy/cô giao bài, bài sẽ hiện ở đây. Trong lúc chờ, em xem kiến thức ở mục "Bài học".'}</div>`}
+  ${tieuMuc('📌', 'c-gold', 'Bài chưa làm', chua.length)}
+  ${chua.length ? `<div class="grid rv" style="width:100%">${chua.map(theBai).join('')}</div>`
+    : `<div class="banner ok rv" style="width:100%"><b>${bai.length ? 'Em đã làm hết bài được giao!' : 'Chưa có bài nào được giao'}</b>${bai.length ? 'Khi thầy/cô giao bài mới, bài sẽ hiện ngay ở đây. Em có thể xem lại kiến thức ở mục "Bài học".' : 'Khi thầy/cô giao bài, bài sẽ hiện ở đây. Trong lúc chờ, em xem kiến thức ở mục "Bài học".'}</div>`}
   ${khongLam.length ? `<h3>Bài không làm được nữa</h3><div class="grid" style="width:100%">${khongLam.map(theBai).join('')}</div>` : ''}
-  ${xong.length ? `<h2>Bài đã làm</h2><div class="grid" style="width:100%">${xong.map(theBai).join('')}</div>${bangDiem(xong)}` : ''}
-  ${bv ? `<h2>Bảng vàng</h2><div class="grid" style="width:100%"><div class="card stack bv"><h3>🏆 Điểm trung bình</h3><ol class="bv-ds">${top3(bv.diem) || '<li class="muted">Chưa có ai</li>'}</ol></div><div class="card stack bv"><h3>🔥 Chuỗi ngày học</h3><ol class="bv-ds">${top3(bv.chuoi, ' ngày') || '<li class="muted">Chưa có ai</li>'}</ol></div></div><button class="linkbtn" id="toiBv">Xem cả bảng vàng →</button>` : ''}
-  <h2>Bài học</h2><div id="dsBo" class="stack" style="width:100%">${dsBoHtml()}</div>`;
+  ${xong.length ? `${tieuMuc('✅', 'c-green', 'Bài đã làm', xong.length)}<div class="grid rv" style="width:100%">${xong.map(theBai).join('')}</div>${bangDiem(xong)}` : ''}
+  ${bv ? `${tieuMuc('🏆', 'c-gold', 'Bảng vàng')}<div class="grid rv" style="width:100%"><div class="card stack bv"><h3>🏆 Điểm trung bình</h3><ol class="bv-ds">${top3(bv.diem) || '<li class="muted">Chưa có ai</li>'}</ol></div><div class="card stack bv"><h3>🔥 Chuỗi ngày học</h3><ol class="bv-ds">${top3(bv.chuoi, ' ngày') || '<li class="muted">Chưa có ai</li>'}</ol></div></div><button class="linkbtn" id="toiBv">Xem cả bảng vàng →</button>` : ''}
+  ${tieuMuc('📚', 'c-green', 'Bài học')}<div id="dsBo" class="stack" style="width:100%">${dsBoHtml()}</div>`;
   document.querySelectorAll('[data-lam]').forEach(b => b.onclick = () => moBai(+b.dataset.lam));
   document.querySelectorAll('[data-xem]').forEach(b => b.onclick = () => xemLuot(+b.dataset.xem));
   const hs = $('#toiHoSo'); if (hs) hs.onclick = () => chuyen('hs'); const bb = $('#toiBv'); if (bb) bb.onclick = () => chuyen('bv');
-  const lai = () => { $('#dsBo').innerHTML = dsBoHtml(); noiDsBo($('#dsBo'), lai); }; noiDsBo($('#dsBo'), lai);
+  khungBo(); hieuUng($('#view'));
 }
 
 VIEW.home = () => ME ? veTrangChuHS() : veCongKhai();
 
 /* ---------- bài học (kho học liệu, xem được khi chưa đăng nhập) ---------- */
 VIEW.hoc = function veHoc() {
-  const lai = () => { $('#dsBo').innerHTML = dsBoHtml(); noiDsBo($('#dsBo'), lai); };
   $('#view').innerHTML = `<div class="stack"><span class="kick">${ME ? TEN_KHOI[ME.khoi] : 'Kho học liệu'}</span><h1>Bài học</h1><p class="lede">Chọn khối và kỳ, mở một bài để xem kiến thức cần nhớ.${ME ? '' : ' Muốn làm bài, hãy đăng nhập.'}</p></div><div id="dsBo" class="stack" style="width:100%">${dsBoHtml()}</div>`;
-  noiDsBo($('#dsBo'), lai);
+  khungBo();
 };
 VIEW.bo = function veBo() {
   const b = KHO.theo[boChon]; if (!b) { view = 'hoc'; return ve(); }
   const co = (b.chude || []).some(c => c.y);
-  $('#view').innerHTML = `<div class="stack" style="gap:6px"><button class="linkbtn" id="ve">← Các bài học</button><span class="kick">${esc(KHO.KY[b.ky])} · ${esc(TEN_KHOI[b.khoi])}</span><h1>${esc(b.ten)}</h1><span class="muted">${b.cau.length} câu hỏi · ${(b.chude || []).length || 1} chủ đề</span></div>
+  $('#view').innerHTML = `<div class="stack" style="gap:6px"><button class="linkbtn" id="ve">← Các bài học</button><div class="row k-${b.khoi}"><span class="kb kb-lg" aria-hidden="true">${KHOI_NHAN[b.khoi]}</span><div class="stack" style="gap:2px"><span class="kick">${KY_ICON[b.ky]} ${esc(KHO.KY[b.ky])} · ${esc(TEN_KHOI[b.khoi])}</span><h1>${esc(b.ten)}</h1></div></div><span class="muted">${b.cau.length} câu hỏi · ${(b.chude || []).length || 1} chủ đề</span></div>
   <div class="banner" style="width:100%"><b>${ME ? 'Muốn làm bài?' : 'Đăng nhập để làm bài'}</b>${ME ? 'Em làm các bài thầy/cô đã giao ở trang chủ. Ở đây em xem kiến thức để ôn trước.' : 'Chỉ làm được bài thầy/cô đã giao. Kiến thức tóm tắt bên dưới ai cũng xem được.'}</div>
   <div class="row"><button class="btn btn-primary" id="hanhDong">${ME ? 'Về trang chủ' : 'Đăng nhập để làm bài'}</button></div>
   <h2>Kiến thức cần nhớ</h2>
