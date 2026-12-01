@@ -2,6 +2,7 @@
 const HIEN_DAP_AN = true;            // đổi thành false nếu chỉ muốn báo câu đúng/sai, không lộ đáp án
 const TEN_KHOI = KHO.TEN_KHOI, tenKy = bo => KHO.KY[KHO.theo[bo]?.ky] || '';
 const { $, esc, so, gio, goi } = Chung;
+const VIEW = {};   // các màn khác (ho_so.js, game.js) tự đăng ký vào đây
 
 let ME = null, view = 'home', kyLoc = '', bai = null, lam = null, dirty = false, luuTimer = null, trangLuu = '';
 const cau = id => KHO.cau(lam.bo, id);
@@ -15,16 +16,17 @@ async function khoiDong() {
   $('#outBtn').onclick = () => { Chung.dangXuat(); ME = null; bai = null; lam = null; view = 'home'; ve(); };
   ve();
 }
-function chuyen(v) { if (lam && !lam.kq) luuNgay(); view = v; lam = null; ve(); scrollTo(0, 0); }
+function chuyen(v) { if (lam && !lam.kq) luuNgay(); if (typeof gTimer !== 'undefined') { clearInterval(gTimer); if (GM && GM.pha === 'choi') GM = null; } view = v; lam = null; ve(); scrollTo(0, 0); }
 function ve() {
   const ok = ME && !ME.doi_mk;
-  document.querySelectorAll('.tlink').forEach(a => a.classList.toggle('on', a.dataset.v === (view === 'lam' || view === 'kq' ? 'home' : view)));
+  document.querySelectorAll('.tlink').forEach(a => a.classList.toggle('on', a.dataset.v === (view === 'lam' || view === 'kq' ? 'home' : view === 'tk' ? 'hs' : view)));
   $('#nav').hidden = !ok; $('#menuBtn').hidden = !ok; $('#outBtn').hidden = !ME;
   $('#thanh').innerHTML = '';
   if (!ME) return Chung.veDangNhap($('#view'), { kick: 'Năm học 2026–2027', tieuDe: 'Ôn tập Tin học', vai: 'hs',
     mota: 'Đăng nhập để làm các bài thầy/cô đã giao.', nhanTk: 'Tên đăng nhập (tài khoản OLM)',
     goiY: 'Lần đầu: mật khẩu là ngày sinh viết liền, dạng ddmmyyyy (ví dụ 05022013).' }, n => { ME = n; view = 'home'; ve(); });
   if (ME.doi_mk) return Chung.veDoiMk($('#view'), true, () => { ME.doi_mk = false; ve(); });
+  if (VIEW[view]) return VIEW[view]();
   if (view === 'kt') return veKienThuc();
   if (view === 'tk') return veTaiKhoan();
   if (view === 'lam') return veLam();
@@ -144,7 +146,8 @@ function veKetQua() {
   $('#view').innerHTML = `
   <div class="stack" style="gap:4px"><span class="kick">${esc(ME.ten)} · ${esc(ME.lop)} · Lần ${lam.lan}</span><h1>${esc(lam.tieu_de)}</h1></div>
   <div class="card card-dark stack ketqua"><span class="kick">Kết quả lần ${lam.lan} · nộp ${gio(k.nop_luc)}${k.tre ? ' · nộp trễ' : ''}</span>
-    <b class="diem num">${so(k.diem)}<small>/10</small></b><p>Đúng hoàn toàn ${k.dung}/${k.tong} câu. Điểm đã được lưu, thầy/cô xem được.</p></div>
+    <b class="diem num">${so(k.diem)}<small>/10</small></b><p>Đúng hoàn toàn ${k.dung}/${k.tong} câu. Điểm đã được lưu, thầy/cô xem được.</p>${k.cap ? `<p>Cấp ${k.cap} · ${so(k.xp)} XP</p>` : ''}</div>
+  ${(k.thanh_tuu_moi || []).length ? `<div class="banner ok" style="width:100%"><b>Thành tựu mới!</b>${k.thanh_tuu_moi.map(id => TT.theo[id]).filter(Boolean).map(d => `${d.icon} ${esc(d.ten)} (+${d.xp} XP)`).join(' · ')}</div>` : ''}
   ${ds.map((x, i) => theCau(x.q, x.o, lam.tl[x.q.id], i, true)).join('')}`;
   $('#thanh').innerHTML = `<div class="pnav"><button class="btn btn-primary" id="ve">← Danh sách bài</button></div>`;
   $('#ve').onclick = () => chuyen('home');
@@ -191,4 +194,3 @@ function veTaiKhoan() {
   $('#view').innerHTML = `<div class="stack" style="gap:4px"><span class="kick">${TEN_KHOI[ME.khoi]} · ${esc(ME.lop)}</span><h1>${esc(ME.ten)}</h1><p class="muted">Tên đăng nhập: ${esc(ME.tk)}</p></div><div id="mkBox" style="width:100%"></div>`;
   Chung.veDoiMk($('#mkBox'), false, () => { view = 'home'; ve(); });
 }
-khoiDong();
