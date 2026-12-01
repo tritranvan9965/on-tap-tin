@@ -1,10 +1,10 @@
-/* Ôn tập HK1 (học sinh): đăng nhập → chỉ làm các bài thầy/cô đã giao → máy chủ chấm điểm và lưu mọi lượt làm. */
+/* Ôn tập Tin học (học sinh): đăng nhập → chỉ làm các bài thầy/cô đã giao → máy chủ chấm điểm và lưu mọi lượt làm. */
 const HIEN_DAP_AN = true;            // đổi thành false nếu chỉ muốn báo câu đúng/sai, không lộ đáp án
-const TEN_KHOI = { '8': 'Tin học 8', '9': 'Tin học 9', '8r': 'Tin học 8 · đề rút gọn' };
+const TEN_KHOI = KHO.TEN_KHOI, tenKy = bo => KHO.KY[KHO.theo[bo]?.ky] || '';
 const { $, esc, so, gio, goi } = Chung;
 
-let ME = null, view = 'home', bai = null, lam = null, dirty = false, luuTimer = null, trangLuu = '';
-const cau = id => CAU[lam.khoi].find(q => q.id === id);
+let ME = null, view = 'home', kyLoc = '', bai = null, lam = null, dirty = false, luuTimer = null, trangLuu = '';
+const cau = id => KHO.cau(lam.bo, id);
 const daLam = (q, r) => q.t === 'mc' ? r != null : q.t === 'multi' ? !!r?.length : !!r && q.o.every((_, i) => r[i] != null);
 const hanText = h => h ? gio(h) : 'không có hạn';
 
@@ -21,7 +21,7 @@ function ve() {
   document.querySelectorAll('.tlink').forEach(a => a.classList.toggle('on', a.dataset.v === (view === 'lam' || view === 'kq' ? 'home' : view)));
   $('#nav').hidden = !ok; $('#menuBtn').hidden = !ok; $('#outBtn').hidden = !ME;
   $('#thanh').innerHTML = '';
-  if (!ME) return Chung.veDangNhap($('#view'), { kick: 'Cuối học kì I · năm học 2026–2027', tieuDe: 'Ôn tập Tin học', vai: 'hs',
+  if (!ME) return Chung.veDangNhap($('#view'), { kick: 'Năm học 2026–2027', tieuDe: 'Ôn tập Tin học', vai: 'hs',
     mota: 'Đăng nhập để làm các bài thầy/cô đã giao.', nhanTk: 'Tên đăng nhập (tài khoản OLM)',
     goiY: 'Lần đầu: mật khẩu là ngày sinh viết liền, dạng ddmmyyyy (ví dụ 05022013).' }, n => { ME = n; view = 'home'; ve(); });
   if (ME.doi_mk) return Chung.veDoiMk($('#view'), true, () => { ME.doi_mk = false; ve(); });
@@ -36,15 +36,19 @@ function ve() {
 async function veNha() {
   $('#view').innerHTML = `<div class="stack" style="gap:4px"><span class="kick">${TEN_KHOI[ME.khoi]} · ${esc(ME.lop)}</span><h1>Chào ${esc(ME.ten.split(' ').slice(-1)[0])}</h1></div><p class="muted">Đang tải bài được giao…</p>`;
   try { bai = (await goi('bai-giao')).bai; } catch (e) { if (e.het) return ve(); $('#view').innerHTML += `<div class="banner no" style="width:100%"><b>Chưa tải được</b>${esc(e.message)}</div><button class="btn btn-ghost" id="thuLai">Thử lại</button>`; $('#thuLai').onclick = veNha; return; }
-  const ds = bai.filter(b => b.trang_thai === 'mo' || b.da_nop);
+  const kyCo = [...new Set(bai.map(b => KHO.theo[b.bo]?.ky).filter(Boolean))];
+  if (!kyCo.includes(kyLoc)) kyLoc = '';
+  const ds = bai.filter(b => (b.trang_thai === 'mo' || b.da_nop) && (!kyLoc || KHO.theo[b.bo]?.ky === kyLoc));
   const mo = ds.filter(b => b.trang_thai === 'mo' && (b.co_the_lam || !b.da_nop)), xong = ds.filter(b => !mo.includes(b));
   $('#view').innerHTML = `
   <div class="stack" style="gap:4px"><span class="kick">${TEN_KHOI[ME.khoi]} · ${esc(ME.lop)}</span><h1>Chào ${esc(ME.ten.split(' ').slice(-1)[0])}</h1></div>
   <div class="banner" style="width:100%"><b>Cách làm</b>Em chỉ làm được các bài thầy/cô giao. Đáp án em chọn được lưu lên máy chủ, nên đổi máy hay tải lại trang vẫn làm tiếp được. Bấm Nộp bài để chấm điểm.</div>
+  ${kyCo.length > 1 ? `<div class="row"><label for="kyLoc" class="muted">Xem theo kỳ</label><select id="kyLoc" class="input" style="width:auto"><option value="">Tất cả</option>${Object.keys(KHO.KY).filter(k => kyCo.includes(k)).map(k => `<option value="${k}" ${k === kyLoc ? 'selected' : ''}>${KHO.KY[k]}</option>`).join('')}</select></div>` : ''}
   <h2>Bài cần làm</h2>
   ${mo.length ? `<div class="grid" style="width:100%">${mo.map(theBai).join('')}</div>` : '<p class="muted">Hiện chưa có bài nào cần làm. Khi thầy/cô giao bài mới, bài sẽ hiện ở đây.</p>'}
   ${xong.length ? `<h2>Đã làm xong</h2><div class="grid" style="width:100%">${xong.map(theBai).join('')}</div>` : ''}
   ${bangDiem(ds)}`;
+  const kl = $('#kyLoc'); if (kl) kl.onchange = () => { kyLoc = kl.value; veNha(); };
   document.querySelectorAll('[data-lam]').forEach(b => b.onclick = () => moBai(+b.dataset.lam));
   document.querySelectorAll('[data-xem]').forEach(b => b.onclick = () => xemLuot(+b.dataset.xem));
 }
@@ -57,7 +61,7 @@ function theBai(b) {
   else if (qua && !b.co_the_lam) pill = '<span class="pill no">Quá hạn</span>';
   const nut = b.dang_lam ? `<button class="btn btn-primary btn-sm" data-lam="${b.id}">Làm tiếp</button>`
     : b.co_the_lam ? `<button class="btn btn-primary btn-sm" data-lam="${b.id}">${b.da_nop ? 'Làm lại' : 'Làm bài'}</button>` : '';
-  return `<div class="card stack bai"><span class="kick">${esc(TEN_KHOI[b.khoi])}</span><h3>${esc(b.tieu_de)}</h3>
+  return `<div class="card stack bai"><span class="kick">${esc(tenKy(b.bo))} · ${esc(TEN_KHOI[b.khoi])}</span><h3>${esc(b.tieu_de)}</h3>
     <span class="muted">${b.so_cau ? b.so_cau + ' câu' : 'Cả bộ câu của bài'} · Hạn: <span class="${qua ? 'chu-do' : ''}">${hanText(b.han)}</span> · Đã làm ${b.da_lam}/${b.so_lan} lần${b.da_nop && b.cach_tinh === 'cao' ? ' · tính điểm cao nhất' : b.da_nop && b.cach_tinh === 'cuoi' ? ' · tính lần cuối' : ''}</span>
     <div class="row">${pill}${b.lan_cuoi?.tre ? '<span class="pill warn">Nộp trễ</span>' : ''}</div>
     <div class="row">${nut}${b.da_nop ? `<button class="btn btn-ghost btn-sm" data-xem="${b.lan_cuoi.id}">Xem lần gần nhất</button>` : ''}${!nut && !b.da_nop && b.trang_thai === 'mo' ? '<span class="muted">Nhờ thầy/cô cho làm thêm.</span>' : ''}${!b.co_the_lam && b.da_nop && b.trang_thai === 'mo' && con <= 0 ? '<span class="muted">Hết lượt. Muốn làm lại, nhờ thầy/cô.</span>' : ''}</div></div>`;
@@ -176,10 +180,12 @@ function theCau(q, c, r, i, khoa) {
 }
 
 /* ---------- kiến thức, tài khoản ---------- */
-function veKienThuc() {
+function veKienThuc() {   // kiến thức của mọi bộ cùng khối có phần tóm tắt (chude có y)
+  const bos = KHO.ds.filter(b => b.khoi === ME.khoi && b.chude?.some(c => c.y));
   $('#view').innerHTML = `<div class="stack"><span class="kick">${TEN_KHOI[ME.khoi]}</span><h1>Kiến thức cần nhớ</h1></div>
-  ${CHUDE[ME.khoi].map(c => `<details class="card kt"><summary><h3>${esc(c.ten)}</h3></summary><ul>${c.y.map(y => `<li>${esc(y)}</li>`).join('')}</ul></details>`).join('')}
-  ${ME.khoi !== '9' ? `<h2>Tự luận</h2>${TULUAN.map((t, i) => `<details class="card kt"><summary><b>Câu ${i + 1}.</b> ${esc(t.q)}</summary><p><b>Gợi ý trả lời:</b> ${esc(t.a)}</p></details>`).join('')}` : ''}`;
+  ${bos.map(b => `${bos.length > 1 ? `<h2>${esc(b.ten)}</h2>` : ''}
+    ${b.chude.filter(c => c.y).map(c => `<details class="card kt"><summary><h3>${esc(c.ten)}</h3></summary><ul>${c.y.map(y => `<li>${esc(y)}</li>`).join('')}</ul></details>`).join('')}
+    ${b.tuluan?.length ? `<h3>Tự luận</h3>${b.tuluan.map((t, i) => `<details class="card kt"><summary><b>Câu ${i + 1}.</b> ${esc(t.q)}</summary><p><b>Gợi ý trả lời:</b> ${esc(t.a)}</p></details>`).join('')}` : ''}`).join('') || '<p class="muted">Chưa có tóm tắt kiến thức cho khối này.</p>'}`;
 }
 function veTaiKhoan() {
   $('#view').innerHTML = `<div class="stack" style="gap:4px"><span class="kick">${TEN_KHOI[ME.khoi]} · ${esc(ME.lop)}</span><h1>${esc(ME.ten)}</h1><p class="muted">Tên đăng nhập: ${esc(ME.tk)}</p></div><div id="mkBox" style="width:100%"></div>`;
