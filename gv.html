@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi" data-theme-key="othk1-theme">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<script>
+(function(){ var r=document.documentElement, k=r.getAttribute("data-theme-key")||"design-1-theme", t="light";
+  try{ if(localStorage.getItem(k)==="dark") t="dark"; }catch(e){}
+  var q=/[?&]theme=(dark|light)/.exec(location.search); if(q) t=q[1];
+  r.setAttribute("data-theme",t); })();
+</script>
+<title>Trang giáo viên · Ôn tập HK1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="design-1.css">
+<link rel="stylesheet" href="rieng.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="gv.html"><span class="dot"></span>Trang giáo viên</a>
+    <nav class="topnav" id="nav" aria-label="Menu chính" hidden>
+      <a class="tlink" href="#" data-v="bai">Bài đã giao</a>
+      <a class="tlink" href="#" data-v="moi">Giao bài mới</a>
+      <a class="tlink" href="#" data-v="hs">Học sinh</a>
+      <a class="tlink" href="#" data-v="tk">Tài khoản</a>
+    </nav>
+    <div class="topauth">
+      <button id="outBtn" class="linkbtn" type="button" hidden>Thoát</button>
+      <button id="themeBtn" class="themebtn" type="button">☾</button>
+      <button id="menuBtn" class="menubtn" type="button" aria-label="Mở menu" aria-expanded="false" hidden>☰</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap stack trang rong" id="view"></main>
+
+<div id="hop" class="modal-ov" role="dialog" aria-modal="true" aria-labelledby="hop-t">
+  <div class="modal">
+    <div class="modal-h"><h3 id="hop-t"></h3><button class="modal-x" aria-label="Đóng" onclick="closeModal('hop')">×</button></div>
+    <div class="modal-b" id="hop-b"></div>
+    <div class="modal-f"><button class="linkbtn" onclick="closeModal('hop')">Thôi</button><button class="btn btn-primary" id="hop-ok">Đồng ý</button></div>
+  </div>
+</div>
+
+<script src="design-1.js"></script>
+<script src="cauhinh.js"></script>
+<script>CAUHINH.tienTo = "othk1gv";   /* phiên GV tách khỏi phiên HS dù cùng tên miền */</script>
+<script src="chung.js"></script>
+<script src="cauhoi.js"></script>
+<script src="kienthuc.js"></script>
+<script src="gv.js"></script>
+</body>
+</html>
