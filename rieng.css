@@ -27,7 +27,7 @@ body{font-family:var(--phong); font-variant-numeric:tabular-nums}
 .kt summary{cursor:pointer;min-height:44px}
 .kt summary h3{display:inline;margin:0}
 .kt li{margin-bottom:8px}
-#nav[hidden],#menuBtn[hidden],#outBtn[hidden]{display:none}
+#nav[hidden],#menuBtn[hidden],#outBtn[hidden],#inBtn[hidden]{display:none}
 .topauth{gap:8px;flex:none}
 .topbar-inner .brand{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:480px){.topbar-inner .brand{font-size:.9rem}}
@@ -134,3 +134,29 @@ body{font-family:var(--phong); font-variant-numeric:tabular-nums}
 .bd-lop .hang{display:grid;grid-template-columns:64px 1fr minmax(140px,240px);gap:10px;align-items:center}
 .bd-lop .bar{height:14px}
 @media (max-width:640px){.pf-chars .g-svg:first-child{width:92px;height:96px}.g-bub{left:120px}.bd-lop .hang{grid-template-columns:48px 1fr minmax(110px,150px)}}
+.luat{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.g-khong span{position:static;color:var(--muted);font-weight:700;text-shadow:none}
+.g-khong{background:var(--navy-soft)}
+.ketqua .diem2{font-size:40px;line-height:1.1;color:var(--accent)}
+
+/* Trang chủ */
+.trang.rong2{max-width:960px}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center;padding:28px;background:linear-gradient(135deg,var(--navy-soft),var(--surface) 70%);border-color:var(--navy-border)}
+.hero h1{font-size:clamp(2.1rem,1.5rem + 3vw,3.2rem);line-height:1.1}
+.hero-art{display:flex;flex-direction:column;align-items:center;gap:6px}
+.hero-row{display:flex;justify-content:center;gap:2px;flex-wrap:wrap}
+.hero-row .g-svg{width:92px;height:96px}
+.hero-pets{display:flex;gap:8px;justify-content:center}
+.hero-pets .g-pet{width:64px;height:60px}
+.buoc{display:inline-flex;width:36px;height:36px;border-radius:50%;background:var(--navy-fill);color:var(--on-navy);font-weight:800;align-items:center;justify-content:center}
+.chao{display:flex;gap:20px;align-items:center;flex-wrap:wrap;width:100%}
+.tabs.ky .tab{min-height:36px;padding:4px 12px;font-size:.9rem}
+.so-lieu[hidden]{display:none}
+.card.bai h3{overflow-wrap:anywhere}
+@media (max-width:700px){
+  .hero{grid-template-columns:1fr;padding:20px;gap:12px}
+  .hero-row .g-svg{width:66px;height:70px} .hero-pets .g-pet{width:52px;height:48px}
+  .chao{gap:10px}
+}
+.chao .pf-info{flex:1 1 170px}
+@media (max-width:700px){ .chao .pf-chars .g-svg:first-child{width:84px;height:88px} .chao .pf-chars .g-pet{width:56px;height:54px} }

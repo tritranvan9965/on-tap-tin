@@ -20,14 +20,9 @@
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="index.html"><span class="dot"></span>THCS Nguyễn Trường Tộ</a>
-    <nav class="topnav" id="nav" aria-label="Menu chính" hidden>
-      <a class="tlink" href="#" data-v="home">Bài được giao</a>
-      <a class="tlink" href="#" data-v="hs">Hồ sơ</a>
-      <a class="tlink" href="#" data-v="game">Đấu trí</a>
-      <a class="tlink" href="#" data-v="bv">Bảng vàng</a>
-      <a class="tlink" href="#" data-v="kt">Kiến thức</a>
-    </nav>
+    <nav class="topnav" id="nav" aria-label="Menu chính"></nav>
     <div class="topauth">
+      <button id="inBtn" class="btn btn-primary btn-sm" type="button">Đăng nhập</button>
       <button id="outBtn" class="linkbtn" type="button" hidden>Thoát</button>
       <button id="themeBtn" class="themebtn" type="button">☾</button>
       <button id="menuBtn" class="menubtn" type="button" aria-label="Mở menu" aria-expanded="false" hidden>☰</button>
@@ -35,16 +30,8 @@
   </div>
 </header>
 
-<main class="wrap stack trang" id="view"></main>
+<main class="wrap stack trang rong2" id="view"></main>
 <div id="thanh"></div>
-
-<div id="hoi" class="modal-ov" role="dialog" aria-modal="true" aria-labelledby="hoi-t">
-  <div class="modal">
-    <div class="modal-h"><h3 id="hoi-t">Nộp bài?</h3><button class="modal-x" aria-label="Đóng" onclick="closeModal('hoi')">×</button></div>
-    <div class="modal-b"><p id="hoi-text"></p></div>
-    <div class="modal-f"><button class="linkbtn" onclick="closeModal('hoi')">Làm tiếp</button><button class="btn btn-primary" id="nopthat">Nộp bài</button></div>
-  </div>
-</div>
 
 <script src="design-1.js"></script>
 <script src="cauhinh.js"></script>
@@ -59,6 +46,7 @@
 <script src="app.js"></script>
 <script src="ho_so.js"></script>
 <script src="game.js"></script>
+<script src="trangchu.js"></script>
 <script>khoiDong();</script>
 </body>
 </html>
