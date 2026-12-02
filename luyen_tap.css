@@ -1,0 +1,22 @@
+/* Luyện tập trong trang "Bài học": bảng câu hỏi, lọc chủ đề, tab Kiến thức. Dùng biến màu của design-1. */
+.lt-tabs{gap:8px}
+.lt-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+.lt-sp{flex:1}
+.lt-prog{width:100%}
+.lt-bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line)}
+.lt-bar i{display:block;height:100%}
+.lt-bar .g{background:var(--good)} .lt-bar .r{background:var(--bad)}
+.lt-cau{width:100%;gap:14px;align-items:stretch}
+.lt-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px}
+.lt-strip{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.lt-gl{flex:0 0 100%;font-weight:800;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.lt-dot{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 6px;border-radius:var(--r-box);border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+i.lt-dot{min-width:16px;width:16px;height:16px;padding:0;border-radius:4px;vertical-align:-3px;cursor:default}
+.lt-dot.ok{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.lt-dot.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.lt-dot.cur{outline:3px solid var(--navy);outline-offset:2px}
+.lt-dot:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.lt-ct{flex:0 0 100%;display:flex;gap:16px;flex-wrap:wrap;margin-top:4px;font-size:.85rem;color:var(--muted)}
+.kt summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kt button[data-ltg]{margin-top:8px}
+.chip[aria-pressed="true"]{background:var(--navy-soft);border-color:var(--navy);box-shadow:0 3px 0 0 var(--navy);color:var(--navy-ink)}

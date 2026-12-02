@@ -148,11 +148,9 @@ VIEW.bo = function veBo() {
   const b = KHO.theo[boChon]; if (!b) { view = 'hoc'; return ve(); }
   const co = (b.chude || []).some(c => c.y);
   $('#view').innerHTML = `<div class="stack" style="gap:6px"><button class="linkbtn" id="ve">← Các bài học</button><div class="row k-${b.khoi}"><span class="kb kb-lg" aria-hidden="true">${KHOI_NHAN[b.khoi]}</span><div class="stack" style="gap:2px"><span class="kick">${KY_ICON[b.ky]} ${esc(KHO.KY[b.ky])} · ${esc(TEN_KHOI[b.khoi])}</span><h1>${esc(b.ten)}</h1></div></div><span class="muted">${b.cau.length} câu hỏi · ${(b.chude || []).length || 1} chủ đề</span></div>
-  <div class="banner" style="width:100%"><b>${ME ? 'Muốn làm bài?' : 'Đăng nhập để làm bài'}</b>${ME ? 'Em làm các bài thầy/cô đã giao ở trang chủ. Ở đây em xem kiến thức để ôn trước.' : 'Chỉ làm được bài thầy/cô đã giao. Kiến thức tóm tắt bên dưới ai cũng xem được.'}</div>
-  <div class="row"><button class="btn btn-primary" id="hanhDong">${ME ? 'Về trang chủ' : 'Đăng nhập để làm bài'}</button></div>
-  <h2>Kiến thức cần nhớ</h2>
-  ${co ? b.chude.filter(c => c.y).map(c => `<details class="card kt"><summary><h3>${esc(c.ten)}</h3></summary><ul>${c.y.map(y => `<li>${esc(y)}</li>`).join('')}</ul></details>`).join('') : `<p class="muted">Bộ này chưa có tóm tắt kiến thức.${(b.chude || []).length ? ' Chủ đề gồm: ' + b.chude.map(c => esc(c.ten)).join('; ') + '.' : ''}</p>`}
+  <div class="banner" style="width:100%"><b>Luyện tập tự do</b>Em làm từng câu, chấm ngay, xem được kiến thức theo chủ đề. Kết quả luyện tập chỉ lưu trên máy này và không tính điểm. Bài thầy/cô giao thì làm ở trang chủ (không xem kiến thức khi đang làm).${ME ? '' : ' Muốn làm bài thầy/cô giao, hãy đăng nhập.'}</div>
+  <div id="ltBox" style="width:100%"></div>
   ${b.tuluan?.length ? `<h2>Tự luận</h2>${b.tuluan.map((t, i) => `<details class="card kt"><summary><b>Câu ${i + 1}.</b> ${esc(t.q)}</summary><p><b>Gợi ý trả lời:</b> ${esc(t.a)}</p></details>`).join('')}` : ''}`;
   $('#ve').onclick = () => { view = 'hoc'; ve(); scrollTo(0, 0); };
-  $('#hanhDong').onclick = () => { if (ME) chuyen('home'); else { view = 'dn'; ve(); } };
+  veLuyenTap(b, $('#ltBox'));
 };
