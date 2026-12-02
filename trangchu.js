@@ -65,7 +65,7 @@ async function veCongKhai() {
       <div class="stack hero2-txt"><span class="chip-sun">⚡ Trí Trí · Năm học 2026–2027</span>
         <h1>Ôn tập <em>Tin học</em><br>như chơi game</h1>
         <p class="lede">Mỗi bài thầy/cô giao là một ván Đấu trí: trả lời thật nhanh, ghi điểm, lên cấp, mở khóa nhân vật và thú cưng.</p>
-        <div class="row"><button class="btn btn-sun btn-lg" id="dnNut">Đăng nhập để làm bài</button><a class="hero2-link" href="#bai-hoc" id="xemHoc">Xem các bài học ↓</a></div></div>
+        <div class="row"><button class="btn btn-sun btn-lg" id="dnNut">Vào làm bài</button><a class="hero2-link" href="#bai-hoc" id="xemHoc">Xem các bài học ↓</a></div></div>
       <div class="hero2-art" aria-hidden="true">
         <div class="mini-game"><div class="row" style="justify-content:space-between"><span class="pill">Câu 3/10</span><b class="num mg-diem">2.150</b><span class="pill warn">🔥 chuỗi 3</span></div>
           <div class="mg-clock"><i></i></div><div class="mg-q"></div><div class="mg-o on"></div><div class="mg-o"></div></div>
@@ -78,7 +78,7 @@ async function veCongKhai() {
   <div class="stats rv" id="soKhai" hidden></div>
   <section class="rv"><div class="sec-h"><span class="sec-i" style="--sc:var(--c-indigo)" aria-hidden="true">🎮</span><h2>Học như thế nào?</h2></div>
     <div class="grid buoc-grid">
-      <div class="card stack buoc-card"><span class="buoc" style="--sc:var(--c-blue)">1</span><h3>Nhận bài từ thầy/cô</h3><p class="muted">Đăng nhập bằng tài khoản OLM, bài được giao cho lớp em hiện ngay trên trang chủ, sắp theo hạn nộp.</p></div>
+      <div class="card stack buoc-card"><span class="buoc" style="--sc:var(--c-blue)">1</span><h3>Nhận bài từ thầy/cô</h3><p class="muted">Chọn lớp và tên của em để vào, bài được giao cho lớp em hiện ngay trên trang chủ, sắp theo hạn nộp.</p></div>
       <div class="card stack buoc-card"><span class="buoc" style="--sc:var(--c-pink)">2</span><h3>Chơi Đấu trí</h3><p class="muted">Mỗi câu có đồng hồ riêng. Đúng càng nhanh càng nhiều điểm, đúng liên tiếp được thưởng thêm.</p></div>
       <div class="card stack buoc-card"><span class="buoc" style="--sc:var(--c-gold)">3</span><h3>Lên cấp, mở khóa</h3><p class="muted">Nhận XP, huy hiệu, kỷ lục. Cấp càng cao càng mở thêm nhân vật và thú cưng.</p></div>
     </div></section>

@@ -1,4 +1,5 @@
 /* Ôn tập Tin học (học sinh): đăng nhập → chỉ làm các bài thầy/cô đã giao → máy chủ chấm điểm và lưu mọi lượt làm. */
+const VAO_NHANH = true;              // TẠM THỜI: chọn lớp → chọn tên là vào, không mật khẩu (đặt false + đặt VAO_NHANH=false ở may-chu/src/index.js để bắt mật khẩu lại)
 const HIEN_DAP_AN = true;            // đổi thành false nếu chỉ muốn báo câu đúng/sai, không lộ đáp án
 const TEN_KHOI = KHO.TEN_KHOI, tenKy = bo => KHO.KY[KHO.theo[bo]?.ky] || '';
 const { $, esc, so, gio, goi } = Chung;
@@ -30,6 +31,7 @@ function veNav() {   // menu thay đổi theo trạng thái đăng nhập
 function ve() {
   if (!ME && !CONG_KHAI.includes(view)) view = 'home';
   document.body.classList.remove('has-stage'); veNav(); $('#thanh').innerHTML = '';
+  if (!ME && view === 'dn' && VAO_NHANH) return Chung.veChonTen($('#view'), { kick: 'Năm học 2026–2027', tieuDe: 'Vào làm bài' }, n => { ME = n; view = 'home'; ve(); });
   if (!ME && view === 'dn') return Chung.veDangNhap($('#view'), { kick: 'Năm học 2026–2027', tieuDe: 'Đăng nhập', vai: 'hs',
     mota: 'Đăng nhập để làm các bài thầy/cô đã giao.', nhanTk: 'Tên đăng nhập (tài khoản OLM)',
     goiY: 'Lần đầu: mật khẩu là ngày sinh viết liền, dạng ddmmyyyy (ví dụ 05022013).' }, n => { ME = n; view = 'home'; ve(); });

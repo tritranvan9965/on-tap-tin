@@ -64,6 +64,32 @@ const Chung = (() => {
     };
     ($('#dnTk').value ? $('#dnMk') : $('#dnTk')).focus();
   }
+  /* Vào nhanh (tạm thời, không mật khẩu): chọn lớp → chọn tên. Máy chủ cấp phiên đúng tài khoản học sinh đó. */
+  function veChonTen(goc, caiDat, khi) {
+    goc.innerHTML = `
+    <div class="stack"><span class="kick">${esc(caiDat.kick || '')}</span><h1>${esc(caiDat.tieuDe)}</h1><p class="lede">Em chọn lớp, rồi chọn tên của mình để vào.</p></div>
+    <div class="card stack" style="width:100%" id="cnBox"><p class="muted">Đang tải danh sách lớp…</p></div>`;
+    const box = $('#cnBox');
+    const hoTen = t => { const w = t.trim().split(/\s+/); return w[w.length - 1] + ' ' + t; };   // sắp theo tên gọi (từ cuối)
+    goi('lop-hs').then(r => {
+      const ds = r.lop.sort((a, b) => a.ten.localeCompare(b.ten, 'vi', { numeric: true }));
+      if (!ds.length) { box.innerHTML = '<p class="muted">Chưa có lớp nào.</p>'; return; }
+      const veTen = ten => {
+        const l = ds.find(x => x.ten === ten); if (!l) return;
+        luu('lopCuoi', ten);
+        $('#cnTen').innerHTML = l.hs.slice().sort((a, b) => hoTen(a.ten).localeCompare(hoTen(b.ten), 'vi')).map(h => `<button type="button" class="btn btn-ghost" data-id="${h.id}">${esc(h.ten)}</button>`).join('');
+        $('#cnTen').querySelectorAll('button').forEach(bt => bt.onclick = async () => {
+          $('#cnTen').querySelectorAll('button').forEach(x => x.disabled = true); bt.textContent = 'Đang vào…';
+          try { const r2 = await goi('vao-nhanh', { id: +bt.dataset.id }); datNguoi(r2.token, r2.nguoi); khi(r2.nguoi); }
+          catch (er) { toast(er.message); veTen(ten); }
+        });
+      };
+      box.innerHTML = `<div class="field"><label for="cnLop">Lớp</label><select id="cnLop"><option value="">— Chọn lớp —</option>${ds.map(l => `<option value="${esc(l.ten)}">${esc(l.ten)} (${l.hs.length} HS)</option>`).join('')}</select></div>
+        <div class="field"><label>Tên của em</label><div id="cnTen" class="row" style="flex-wrap:wrap;gap:8px"><span class="muted">Chọn lớp trước nhé.</span></div></div>`;
+      $('#cnLop').onchange = e => { e.target.value ? veTen(e.target.value) : $('#cnTen').innerHTML = '<span class="muted">Chọn lớp trước nhé.</span>'; };
+      const cu = doc('lopCuoi', ''); if (cu && ds.some(x => x.ten === cu)) { $('#cnLop').value = cu; veTen(cu); }
+    }).catch(er => { box.innerHTML = `<p class="muted">${esc(er.message)}</p>`; });
+  }
   /* Màn đổi mật khẩu; bat = true: bắt buộc (lần đầu) */
   function veDoiMk(goc, bat, khi) {
     goc.innerHTML = `
@@ -102,6 +128,6 @@ const Chung = (() => {
     const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const a = [...mang]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a;
   }
-  return { $, esc, so, gio, goi, dangNhap, dangXuat, khoiPhuc, veDangNhap, veDoiMk, taiCsv, xaoCoHat, luu, doc,
+  return { $, esc, so, gio, goi, dangNhap, dangXuat, khoiPhuc, veDangNhap, veChonTen, veDoiMk, taiCsv, xaoCoHat, luu, doc,
     get nguoi() { return nguoi; }, get coToken() { return !!token; }, get api() { return API; } };
 })();
