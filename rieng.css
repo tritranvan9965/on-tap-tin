@@ -292,3 +292,12 @@ body{font-family:var(--phong); font-variant-numeric:tabular-nums}
 .bo-card .bo-in .muted{font-size:1rem}
 .bo-card .bo-go{align-self:flex-start;margin-top:10px;padding:10px 20px;border-radius:var(--r-ctl,8px);background:var(--kc);color:#fff;font-size:1rem;box-shadow:0 3px 0 color-mix(in srgb,var(--kc) 65%,#000)}
 @media (max-width:600px){.bo-card{padding:18px!important;gap:14px!important}.bo-card .kb-lg{width:60px;height:60px;font-size:1.5rem}}
+
+.ava-btn.khach{background:var(--surface)} .ava-btn.khach .ava-ch{font-size:1.3rem}
+/* chọn chủ đề dạng menu, kiến thức xổ ra dưới câu hỏi */
+.lt-sel{display:flex;align-items:center;gap:10px;flex:1 1 320px;min-width:0}
+.lt-sel select{flex:1;min-width:0;padding:11px 14px;font:inherit;font-weight:700;border:2px solid var(--navy);border-radius:var(--r-ctl,8px);background:var(--surface);color:var(--ink);cursor:pointer}
+.lt-kien{width:100%;border-left:6px solid var(--c-gold,#f5b400)}
+.lt-kien>summary{cursor:pointer;font-weight:800;list-style:none}
+.lt-kien>summary::-webkit-details-marker{display:none}
+.lt-kien[open]>summary{margin-bottom:8px}

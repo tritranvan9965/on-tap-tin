@@ -27,12 +27,15 @@ function veNav() {   // menu thay đổi theo trạng thái đăng nhập
   nav.innerHTML = ml.map(([v, t]) => `<a class="tlink ${v === hien ? 'on' : ''}" href="#" data-v="${v}">${t}</a>`).join('');
   nav.querySelectorAll('.tlink').forEach(a => a.onclick = e => { e.preventDefault(); chuyen(a.dataset.v); document.body.classList.remove('menu-open'); });
   veAva();
-  $('#outBtn').hidden = !ME; $('#inBtn').hidden = !!ME || view === 'dn';
+  $('#outBtn').hidden = !ME; $('#inBtn').hidden = true;   // đã có ava ở góc phải thay cho nút này
 }
 /* Ava (nhân vật đang chọn) ở góc phải = nút xem hồ sơ */
 let AVA = null;   // nhân vật đã biết, để khỏi gọi lại máy chủ mỗi lần vẽ
 function veAva() {
-  const b = $('#avaBtn'); b.hidden = !ME; if (!ME) { AVA = null; return; }
+  const b = $('#avaBtn'); b.hidden = false;
+  if (!ME) { AVA = null; b.title = 'Vào làm bài'; b.setAttribute('aria-label', 'Vào làm bài: chọn lớp và tên'); b.classList.toggle('on', view === 'dn'); b.classList.add('khach');
+    b.innerHTML = '<span class="ava-ch" aria-hidden="true">👤</span>'; b.onclick = () => { view = 'dn'; ve(); scrollTo(0, 0); }; return; }
+  b.classList.remove('khach'); b.title = 'Xem hồ sơ'; b.setAttribute('aria-label', 'Hồ sơ của em');
   const hero = typeof HOSO !== 'undefined' && HOSO ? heroOf(HOSO) : AVA;
   if (hero) AVA = hero;
   b.innerHTML = hero ? `<span class="g-svg">${heroSVG(hero, 'idle')}</span>` : `<span class="ava-ch">${esc((ME.ten || '?').trim().split(/\s+/).pop()[0] || '?')}</span>`;

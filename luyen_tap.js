@@ -57,23 +57,25 @@ const LT = (() => {
       let i = ds.findIndex(q => q.id === S.cur); if (i < 0) { i = Math.max(0, ds.findIndex(q => !stOf(q))); S.cur = ds[i]?.id ?? null; }
       const tieuDe = S.g === '_sai' ? 'Ôn lại câu làm sai' : S.g ? ten(b, S.g) || b.ten : 'Toàn bộ bộ câu hỏi';
       let h = `<div class="lt-chips">
-        <button class="chip" data-g="" aria-pressed="${S.g === ''}">Tất cả</button>
-        ${coChuDe ? chuDe.map(c => `<button class="chip" data-g="${esc(c.g)}" aria-pressed="${S.g === c.g}">${esc(c.ten)}</button>`).join('') : ''}
-        <button class="chip" data-g="_sai" aria-pressed="${S.g === '_sai'}">Câu làm sai${nSai ? ` (${nSai})` : ''}</button>
+        <label class="lt-sel"><span class="muted">Chủ đề</span><select id="ltChude" aria-label="Chọn chủ đề">
+          <option value="" ${S.g === '' ? 'selected' : ''}>Tất cả chủ đề (${b.cau.length} câu)</option>
+          ${coChuDe ? chuDe.map(c => `<option value="${esc(c.g)}" ${S.g === c.g ? 'selected' : ''}>${esc(c.ten)} (${b.cau.filter(q => q.g === c.g).length} câu)</option>`).join('') : ''}
+          <option value="_sai" ${S.g === '_sai' ? 'selected' : ''}>Câu làm sai${nSai ? ` (${nSai})` : ''}</option></select></label>
         <span class="lt-sp"></span><button class="linkbtn" id="ltReset">${S.xoa ? 'Bấm lần nữa để xóa hết kết quả' : 'Làm lại từ đầu'}</button></div>
         <div class="card stack lt-prog"><div class="row" style="justify-content:space-between"><b>${esc(tieuDe)}</b><span class="muted">Đã làm <b>${nXong}/${pv.length}</b> · Đúng <b>${nOk}</b> · Sai <b>${nBad}</b></span></div>
         <div class="lt-bar"><i class="g" style="width:${pv.length ? nOk / pv.length * 100 : 0}%"></i><i class="r" style="width:${pv.length ? nBad / pv.length * 100 : 0}%"></i></div></div>`;
       if (!ds.length) { nd.innerHTML = h + `<div class="banner"><b>${S.g === '_sai' ? 'Chưa có câu nào làm sai' : 'Không có câu hỏi'}</b>${S.g === '_sai' ? 'Làm thêm câu hỏi rồi quay lại đây để ôn lại.' : ''}</div>`; gan(nd); return; }
       const q = ds[i], r = S.r[q.id], tn = ten(b, q.g), cdq = chuDe.find(c => c.g === q.g);
-      h += `<article class="card stack lt-cau" aria-live="polite">
-        <div class="row" style="justify-content:space-between"><span class="kick">${esc(nhan(q, b.cau.indexOf(q)))}${tn && coChuDe ? ' · ' + esc(tn) : ''}</span>${cdq?.y ? `<button class="linkbtn" id="ltKt">📖 Xem kiến thức</button>` : ''}</div>
+      h += `<div class="lt-strip" aria-label="Danh sách câu hỏi">${bang(ds, q)}</div>
+        <article class="card stack lt-cau" aria-live="polite">
+        <div class="row"><span class="kick">${esc(nhan(q, b.cau.indexOf(q)))}${tn && coChuDe ? ' · ' + esc(tn) : ''}</span></div>
         <p class="hoi">${esc(q.q)}</p>${q.img ? `<img class="anh" src="${q.img}" alt="Hình của câu hỏi">` : ''}
         ${q.table ? `<div class="table-wrap"><table class="table">${q.table.map((hh, n) => `<tr>${hh.map(o => n ? `<td>${esc(o)}</td>` : `<th>${esc(o)}</th>`).join('')}</tr>`).join('')}</table></div>` : ''}
         ${thanCau(q, r)}
         <div class="lt-nav"><button class="btn btn-ghost" id="ltTruoc" ${i === 0 ? 'disabled' : ''}>← Câu trước</button>
           <div class="row"><span class="pill">${i + 1}/${ds.length}</span>${stOf(q) ? '<button class="linkbtn" id="ltLai">Làm lại câu này</button>' : ''}</div>
           <button class="btn btn-primary" id="ltSau" ${i === ds.length - 1 ? 'disabled' : ''}>Câu tiếp →</button></div></article>
-        <div class="lt-strip" aria-label="Bảng câu hỏi">${bang(ds, q)}</div>`;
+        ${cdq?.y ? `<details class="card kt lt-kien" id="ltKien" ${S.moKien ? 'open' : ''}><summary>📖 Xem kiến thức${coChuDe ? ': ' + esc(cdq.ten) : ''}</summary><ul>${cdq.y.map(y => `<li>${esc(y)}</li>`).join('')}</ul></details>` : ''}`;
       nd.innerHTML = h; gan(nd, ds, i, q);
     }
     function thanCau(q, r) {
@@ -106,13 +108,13 @@ const LT = (() => {
       return out + `<div class="lt-ct"><span><i class="lt-dot ok"></i> Đúng</span><span><i class="lt-dot bad"></i> Sai</span><span><i class="lt-dot"></i> Chưa làm</span></div>`;
     }
     function gan(nd, ds, i, q) {
-      nd.querySelectorAll('[data-g]').forEach(x => x.onclick = () => { S.g = x.dataset.g; S.cur = null; luu(); veTab(); });
+      nd.querySelector('#ltChude')?.addEventListener('change', e => { S.g = e.target.value; S.cur = null; luu(); veTab(); });
+      nd.querySelector('#ltKien')?.addEventListener('toggle', e => { S.moKien = e.target.open; luu(); });
       nd.querySelector('#ltReset')?.addEventListener('click', () => { if (!S.xoa) { S.xoa = 1; veTab(); return; } S = { r: {}, g: '', tab: 'lt' }; luu(); veTab(); });
       if (!ds) return;
       const di = d => { const j = Math.min(ds.length - 1, Math.max(0, i + d)); S.cur = ds[j].id; S.xoa = 0; luu(); veTab(); };
       nd.querySelector('#ltTruoc')?.addEventListener('click', () => di(-1)); nd.querySelector('#ltSau')?.addEventListener('click', () => di(1));
       nd.querySelector('#ltLai')?.addEventListener('click', () => { delete S.r[q.id]; luu(); veTab(); });
-      nd.querySelector('#ltKt')?.addEventListener('click', () => { S.tab = 'kt'; S.moKt = q.g; luu(); veTab(); scrollTo(0, 0); });
       nd.querySelectorAll('[data-go]').forEach(x => x.onclick = () => { S.cur = x.dataset.go; luu(); veTab(); scrollTo(0, 0); });
       nd.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { S.r[q.id] = +x.dataset.k; S.cur = q.id; luu(); veTab(); });
       nd.querySelectorAll('[data-m]').forEach(x => x.onclick = () => { const o = S.r[q.id] || { v: [] }, k = +x.dataset.m; o.v = o.v.includes(k) ? o.v.filter(y => y !== k) : [...o.v, k]; S.r[q.id] = o; luu(); veTab(); });
