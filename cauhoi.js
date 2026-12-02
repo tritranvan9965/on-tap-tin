@@ -448,6 +448,20 @@ const CAU={
    "a": 0
   },
   {
+   "id": "8-6-5",
+   "g": "6",
+   "label": "Bài 6 · Câu 5",
+   "t": "mc",
+   "q": "Để sắp xếp dữ liệu trong bảng tính theo thứ tự giảm dần của cột Điểm, em chọn một ô trong cột Điểm rồi dùng lệnh nào?",
+   "o": [
+    "Data → Sort Smallest to Largest.",
+    "Data → Sort Largest to Smallest.",
+    "Insert → Sort.",
+    "Home → Filter."
+   ],
+   "a": 1
+  },
+  {
    "id": "8-7-1",
    "g": "7",
    "label": "Bài 7 · Câu 1",
@@ -878,12 +892,12 @@ const CAU={
    "g": "trinhchieu",
    "label": "Câu 16",
    "t": "mc",
-   "q": "Nội dung trên trang chiếu có thể là:",
+   "q": "Để thêm một trang chiếu mới vào bài trình chiếu trong PowerPoint, ta chọn lệnh nào?",
    "o": [
-    "Văn bản, hình ảnh, âm thanh",
-    "Văn bản, hình ảnh, biểu đồ, âm thanh, đoạn phim …",
-    "Tất cả các đáp án đều sai",
-    "Biểu đồ, trang vẽ, ca khúc"
+    "Home → Delete Slide.",
+    "Home → New Slide.",
+    "Insert → Table.",
+    "Design → Themes."
    ],
    "a": 1
   },
@@ -1144,12 +1158,12 @@ const CAU={
    "g": "mophong",
    "label": "Câu 35",
    "t": "mc",
-   "q": "Em KHÔNG thể làm gì với phần mềm mô phỏng pha màu?",
+   "q": "Ưu điểm của sơ đồ tư duy khi ghi chép thông tin là gì?",
    "o": [
-    "Thêm màu.",
-    "Xem màu kết quả được tạo ra trên màn hình.",
-    "Chọn màu.",
-    "Tăng giảm tỉ lệ các màu."
+    "Trình bày ý chính trực quan, dễ nhớ.",
+    "Thay thế hoàn toàn văn bản.",
+    "Chỉ dùng được trên giấy.",
+    "Không thể dùng màu sắc."
    ],
    "a": 0
   },
@@ -1158,12 +1172,12 @@ const CAU={
    "g": "mophong",
    "label": "Câu 36",
    "t": "mc",
-   "q": "Hệ màu CMYK bao gồm những màu nào?",
+   "q": "Trong hệ màu RGB dùng cho màn hình, ba màu cơ bản là:",
    "o": [
-    "Xanh lam, hồng nhạt, đỏ, đen.",
-    "Xanh lục, hồng sẫm, vàng, đen.",
-    "Xanh lơ, đỏ, vàng, đen.",
-    "Xanh lơ, hồng sẫm, vàng, đen."
+    "Xanh lơ, hồng sẫm, vàng.",
+    "Đỏ, vàng, xanh lam.",
+    "Đen, trắng, xám.",
+    "Đỏ, xanh lục, xanh lam."
    ],
    "a": 3
   },
@@ -1186,12 +1200,12 @@ const CAU={
    "g": "sodo",
    "label": "Câu 38",
    "t": "mc",
-   "q": "Em hãy tìm hiểu trên Internet và cho biết phương án nào sau đây là phần mềm tạo sơ đồ tư duy?",
+   "q": "Phần mềm nào sau đây là phần mềm trình chiếu?",
    "o": [
-    "Rhino.",
     "Audacity.",
-    "Yandex.",
-    "Freeplane."
+    "Freeplane.",
+    "Excel.",
+    "PowerPoint."
    ],
    "a": 3
   },
@@ -1363,7 +1377,7 @@ const CAU={
    "t": "tf",
    "q": "Chọn phương án đúng / sai trong các phát biểu dưới đây",
    "o": [
-    "Phần mềm Sơ đồ tư duy mạnh mẽ hơn phần mềm trình chiếu đều có điểm mạnh là soạn thảo văn bản.",
+    "Điểm mạnh chính của cả phần mềm sơ đồ tư duy và phần mềm trình chiếu là soạn thảo văn bản.",
     "Trong trình bày thông tin, dùng màu sắc và hiệu ứng là công cụ tạo hấp dẫn cơ bản nhất.",
     "Phần mềm Sơ đồ tư duy mạnh mẽ hơn phần mềm trình chiếu.",
     "Phần mềm Sơ đồ tư duy và phần mềm trình chiếu đều là công cụ trực quan để trình bày thông tin."
@@ -1422,11 +1436,11 @@ const CAU={
    "t": "mc",
    "q": "Máy tính điện tử được chia thành mấy thế hệ?",
    "o": [
-    "5 thế hệ",
     "2 thế hệ",
+    "5 thế hệ",
     "10 thế hệ"
    ],
-   "a": 0
+   "a": 1
   },
   {
    "id": "r-1-2",
@@ -1435,11 +1449,11 @@ const CAU={
    "t": "mc",
    "q": "Máy tính giúp con người làm việc gì?",
    "o": [
-    "Tính toán",
     "Nấu cơm",
-    "Giặt quần áo"
+    "Giặt quần áo",
+    "Tính toán"
    ],
-   "a": 0
+   "a": 2
   },
   {
    "id": "r-1-3",
@@ -1461,11 +1475,11 @@ const CAU={
    "t": "mc",
    "q": "Thông tin số được lưu trong đâu?",
    "o": [
-    "Thiết bị số",
     "Cốc nước",
-    "Cái bàn"
+    "Cái bàn",
+    "Thiết bị số"
    ],
-   "a": 0
+   "a": 2
   },
   {
    "id": "r-2-2",
@@ -1487,11 +1501,11 @@ const CAU={
    "t": "mc",
    "q": "Khi đọc tin trên mạng, em nên làm gì?",
    "o": [
-    "Kiểm tra tin có đúng không",
     "Chia sẻ ngay mọi tin",
+    "Kiểm tra tin có đúng không",
     "Tin tất cả thông tin"
    ],
-   "a": 0
+   "a": 1
   },
   {
    "id": "r-3-1",
@@ -1513,11 +1527,11 @@ const CAU={
    "t": "mc",
    "q": "Nguồn thông tin nào thường đáng tin cậy hơn?",
    "o": [
-    "Trang của cơ quan chính thức",
     "Người lạ không rõ tên",
+    "Trang của cơ quan chính thức",
     "Tin đồn"
    ],
-   "a": 0
+   "a": 1
   },
   {
    "id": "r-3-3",
@@ -1526,11 +1540,11 @@ const CAU={
    "t": "mc",
    "q": "Khi làm bài trình chiếu, em nên làm gì trước?",
    "o": [
-    "Tìm và chọn thông tin",
     "Tắt máy",
-    "Xóa bài"
+    "Xóa bài",
+    "Tìm và chọn thông tin"
    ],
-   "a": 0
+   "a": 2
   },
   {
    "id": "r-4-1",
@@ -1539,11 +1553,11 @@ const CAU={
    "t": "mc",
    "q": "Trước khi đăng ảnh người khác lên mạng, em nên làm gì?",
    "o": [
-    "Xin phép người đó",
     "Đăng ngay",
-    "Gửi cho người lạ"
+    "Gửi cho người lạ",
+    "Xin phép người đó"
    ],
-   "a": 0
+   "a": 2
   },
   {
    "id": "r-4-2",
@@ -1565,11 +1579,11 @@ const CAU={
    "t": "mc",
    "q": "Đăng ảnh làm người khác xấu hổ lên mạng là hành vi gì?",
    "o": [
-    "Không đúng",
     "Luôn đúng",
+    "Không đúng",
     "Nên làm"
    ],
-   "a": 0
+   "a": 1
   },
   {
    "id": "r-5-1",
@@ -1578,11 +1592,11 @@ const CAU={
    "t": "mc",
    "q": "Kí hiệu địa chỉ tuyệt đối trong Excel là gì?",
    "o": [
-    "$",
     "#",
+    "$",
     "&"
    ],
-   "a": 0
+   "a": 1
   },
   {
    "id": "r-5-2",
@@ -1591,11 +1605,11 @@ const CAU={
    "t": "mc",
    "q": "Địa chỉ nào là địa chỉ tuyệt đối?",
    "o": [
-    "$A$1",
     "A1",
-    "B2"
+    "B2",
+    "$A$1"
    ],
-   "a": 0
+   "a": 2
   },
   {
    "id": "r-5-3",
@@ -1630,11 +1644,11 @@ const CAU={
    "t": "mc",
    "q": "Lọc dữ liệu giúp em làm gì?",
    "o": [
-    "Hiện dữ liệu cần xem",
     "Xóa toàn bộ bảng",
-    "Tắt máy"
+    "Tắt máy",
+    "Hiện dữ liệu cần xem"
    ],
-   "a": 0
+   "a": 2
   },
   {
    "id": "r-6-3",
@@ -1643,11 +1657,11 @@ const CAU={
    "t": "mc",
    "q": "Sắp xếp dữ liệu có thể theo thứ tự nào?",
    "o": [
-    "Từ nhỏ đến lớn",
     "Chỉ theo màu",
+    "Từ nhỏ đến lớn",
     "Không có thứ tự"
    ],
-   "a": 0
+   "a": 1
   },
   {
    "id": "r-7-1",
@@ -1656,11 +1670,11 @@ const CAU={
    "t": "mc",
    "q": "Muốn chèn biểu đồ trong Excel, em chọn thẻ nào?",
    "o": [
-    "Insert",
     "View",
+    "Insert",
     "File"
    ],
-   "a": 0
+   "a": 1
   },
   {
    "id": "r-7-2",
@@ -1682,11 +1696,11 @@ const CAU={
    "t": "mc",
    "q": "Biểu đồ tròn thường dùng để thể hiện gì?",
    "o": [
-    "Tỉ lệ các phần",
     "Một đoạn văn",
-    "Mật khẩu"
+    "Mật khẩu",
+    "Tỉ lệ các phần"
    ],
-   "a": 0
+   "a": 2
   },
   {
    "id": "r-8a-1",
@@ -1708,11 +1722,11 @@ const CAU={
    "t": "mc",
    "q": "Muốn trình bày các bước theo thứ tự, em dùng loại danh sách nào?",
    "o": [
-    "Danh sách có thứ tự",
     "Danh sách dấu đầu dòng",
+    "Danh sách có thứ tự",
     "Hình nền"
    ],
-   "a": 0
+   "a": 1
   },
   {
    "id": "r-8a-3",
@@ -1721,11 +1735,11 @@ const CAU={
    "t": "mc",
    "q": "Chèn hình ảnh vào văn bản nhằm mục đích gì?",
    "o": [
-    "Minh họa nội dung",
     "Làm mất chữ",
-    "Tắt phần mềm"
+    "Tắt phần mềm",
+    "Minh họa nội dung"
    ],
-   "a": 0
+   "a": 2
   },
   {
    "id": "r-9a-1",
@@ -1734,11 +1748,11 @@ const CAU={
    "t": "mc",
    "q": "Header nằm ở vị trí nào của trang?",
    "o": [
-    "Đầu trang",
     "Giữa trang",
-    "Cuối trang"
+    "Cuối trang",
+    "Đầu trang"
    ],
-   "a": 0
+   "a": 2
   },
   {
    "id": "r-9a-2",
@@ -1747,11 +1761,11 @@ const CAU={
    "t": "mc",
    "q": "Footer nằm ở vị trí nào của trang?",
    "o": [
-    "Cuối trang",
     "Đầu trang",
+    "Cuối trang",
     "Bên ngoài trang"
    ],
-   "a": 0
+   "a": 1
   },
   {
    "id": "r-9a-3",

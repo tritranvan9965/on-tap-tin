@@ -1,8 +1,8 @@
 /* Lõi chấm điểm + bốc đề, DÙNG CHUNG cho trình duyệt (web) và máy chủ (Worker).
    Chỉ cần id, g (chủ đề), t (mc | multi | tf), a (đáp án) của từng câu; không cần chữ của câu hỏi. */
 (function (g) {
-  const KHONG_BOC = ['9-40', '9-48'];   // câu còn tranh cãi: chỉ xuất hiện khi giao đúng chủ đề chứa nó
-  const TRUNG = [['9-7', '9-36'], ['9-9', '9-16'], ['9-10', '9-38'], ['9-24', '9-35']];
+  const KHONG_BOC = ['9-40'];   // câu còn tranh cãi (hai phương án B, D gần giống nhau): chỉ xuất hiện khi giao đúng chủ đề chứa nó
+  const TRUNG = [];   // cặp câu trùng nội dung (không lấy cả hai). Đề cương HK1 đã thay hết câu trùng (12/2026) nên để trống
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   /* Điểm của một câu, từ 0 đến 1. r = câu trả lời của HS (mc: số; multi: mảng số; tf: {vị trí: true/false}) */
@@ -21,16 +21,20 @@
     }
     return { diem: tong ? Math.round(diem / tong * 1000) / 100 : 0, dung, tong: ds.length, items };
   }
-  /* Lấy n câu, rải đều theo chủ đề; ưu tiên câu không nằm trong "tranh"; không lấy cả hai câu của một cặp câu trùng */
+  /* Lấy n câu THEO MỘT MA TRẬN CỐ ĐỊNH: số câu mỗi chủ đề luôn như nhau giữa các lần bốc (chia đều; phần dư dồn cho chủ đề
+     nhiều câu hơn, hòa thì theo thứ tự chủ đề trong bộ), chỉ có CÂU nào được chọn trong chủ đề là ngẫu nhiên.
+     Ưu tiên câu không nằm trong "tranh"; không lấy cả hai câu của một cặp câu trùng. */
   function boc(pool, n, tranh) {
     tranh = tranh || new Set();
-    const nhom = {};
-    shuffle(pool).sort((a, b) => tranh.has(a.id) - tranh.has(b.id)).forEach(q => (nhom[q.g] = nhom[q.g] || []).push(q));
-    const out = [], co = new Set(), ds = shuffle(Object.values(nhom));
-    while (out.length < n && ds.some(x => x.length)) {
-      for (const x of ds) {
+    const nhom = new Map();
+    pool.forEach(q => { if (!nhom.has(q.g)) nhom.set(q.g, []); nhom.get(q.g).push(q); });
+    const ds = [...nhom.values()].map((x, i) => ({ i, x: shuffle(x).sort((a, b) => tranh.has(a.id) - tranh.has(b.id)), n0: x.length }))
+      .sort((a, b) => b.n0 - a.n0 || a.i - b.i);
+    const out = [], co = new Set();
+    while (out.length < n && ds.some(d => d.x.length)) {
+      for (const d of ds) {
         if (out.length >= n) break;
-        const q = x.shift();
+        const q = d.x.shift();
         if (!q || TRUNG.some(c => c.includes(q.id) && c.some(i => co.has(i)))) continue;
         out.push(q); co.add(q.id);
       }
