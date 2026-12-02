@@ -301,3 +301,4 @@ body{font-family:var(--phong); font-variant-numeric:tabular-nums}
 .lt-kien>summary{cursor:pointer;font-weight:800;list-style:none}
 .lt-kien>summary::-webkit-details-marker{display:none}
 .lt-kien[open]>summary{margin-bottom:8px}
+.lt-strip{max-height:200px;overflow:auto;padding:10px 12px;border:2px solid var(--line,#d8dee9);border-radius:var(--r-box,12px);background:var(--surface)}
