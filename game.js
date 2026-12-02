@@ -65,28 +65,27 @@ function veCauGame() {
   $('#view').innerHTML = `
   <div class="g-top"><span class="pill">Câu ${g.i + 1}/${g.cau.length}</span><span class="g-diem num" id="gDiem">${so(g.diem)}</span><span class="pill warn" id="gChuoi">${g.chuoi > 1 ? '🔥 chuỗi ' + g.chuoi : 'Chuỗi 0'}</span></div>
   ${khong ? '<div class="g-clock g-khong"><span>Không giới hạn thời gian</span></div>' : `<div class="g-clock" role="timer" aria-label="Thời gian còn lại"><i id="gBar"></i><span class="num" id="gGiay">${giay}</span></div>`}
-  <div class="g-sk"><span class="g-svg" id="gHero">${heroSVG(g.hero, 'think')}</span>${g.pet && PETS[g.pet] ? `<span class="g-svg g-pet" id="gPet">${petSVG(g.pet, 'idle')}</span>` : ''}<span class="g-bub" id="gBub"></span></div>
   <article class="card stack cau"><p class="hoi">${esc(q.q)}</p>${q.img ? `<img class="anh" src="${q.img}" alt="Hình của câu hỏi">` : ''}
     ${q.table ? `<div class="table-wrap"><table class="table">${q.table.map((h, n) => `<tr>${h.map(o => n ? `<td>${esc(o)}</td>` : `<th>${esc(o)}</th>`).join('')}</tr>`).join('')}</table></div>` : ''}
     ${multi ? '<span class="muted">Chọn tất cả đáp án đúng rồi bấm "Chốt".</span>' : ''}${tf ? '<span class="muted">Chọn Đúng hoặc Sai cho từng ý rồi bấm "Chốt". Phải đúng hết các ý mới được tính là đúng.</span>' : ''}
     ${tf ? `<div id="gTf">${q.o.map((t, k) => `<div class="yds"><span>${'abcd'[k]}) ${esc(t)}</span><span class="row"><button type="button" class="opt ds" data-tf="${k}" data-d="1" aria-pressed="false">Đúng</button><button type="button" class="opt ds" data-tf="${k}" data-d="0" aria-pressed="false">Sai</button></span></div>`).join('')}</div>` : ''}
     <div class="opts" id="gOpts" ${tf ? 'hidden' : ''}>${thuTu.map((k, j) => `<button type="button" class="opt ${multi ? 'multi' : ''}" data-k="${k}"><span class="mark"></span><span>${'ABCD'[j]}. ${q.oimg ? `<img class="anh-chon" src="${q.oimg[k]}" alt="">` : esc(q.o[k])}</span></button>`).join('')}</div>
     ${multi || tf ? '<button class="btn btn-primary" id="gChot">Chốt đáp án</button>' : ''}</article>`;
+  SanKhau.set('g:' + g.luot + ':' + g.i, q, 'q'); $('#view').appendChild(SanKhau.el(g.hero, g.pet, (ME.ten || '').trim().split(/\s+/).pop()));
   const ms = () => Date.now() - t0;
-  const say = t => { const b = $('#gBub'); if (b) { b.textContent = t; b.classList.remove('in'); void b.offsetWidth; b.classList.add('in'); } };
-  const hero = (p, nhay) => { $('#gHero').innerHTML = heroSVG(g.hero, p); const e = $('#gPet'); if (e) e.innerHTML = petSVG(g.pet, p === 'happy' ? 'happy' : p === 'bonk' || p === 'worry' ? 'sad' : 'idle'); if (nhay) say(nhay); };
+  const hero = () => {};
   const ketThuc = r => {
     if (xong) return; xong = true; clearInterval(gTimer);
     const m = khong ? ms() : Math.min(giay * 1000, ms()), [pt, dung] = gTinh(g, q, r, m, g.chuoi + 1), p = r != null ? CHAM.chamCau(q, r) : 0;
-    g.chuoi = dung ? g.chuoi + 1 : 0; g.diem += pt;
+    const prevChuoi = g.chuoi; g.chuoi = dung ? g.chuoi + 1 : 0; g.diem += pt;
     guiCau(g, c.id, r, m);
     document.querySelectorAll('#gTf [data-tf]').forEach(b => { const k = +b.dataset.tf, d = b.dataset.d === '1', on = r?.[k] === d; b.disabled = true; b.classList.add('locked');
       b.classList.toggle('good', on && d === q.a[k]); b.classList.toggle('bad', on && d !== q.a[k]); b.classList.toggle('missed', !on && d === q.a[k]); });
     document.querySelectorAll('#gOpts .opt').forEach(b => { const k = +b.dataset.k, d = multi ? q.a.includes(k) : q.a === k, on = multi ? chon.has(k) : r === k;
       b.disabled = true; b.classList.add('locked'); b.classList.toggle('good', on && d); b.classList.toggle('bad', on && !d); b.classList.toggle('missed', !on && d); });
     $('#gChot')?.setAttribute('disabled', ''); $('#gDiem').textContent = so(g.diem); $('#gChuoi').textContent = g.chuoi > 1 ? '🔥 chuỗi ' + g.chuoi : 'Chuỗi 0';
-    hero(dung ? 'happy' : 'bonk', dung ? ['Chuẩn!', 'Hay lắm!', 'Quá nhanh!'][g.i % 3] : r == null ? 'Hết giờ!' : p > 0 ? 'Gần đúng rồi!' : 'Tiếc quá!');
-    setTimeout(() => { g.i++; veCauGame(); }, dung ? 1100 : tf ? 3200 : 1700);
+    SanKhau.react({ ok: dung, streak: g.chuoi, fast: dung && !khong && m < giay * 1000 / 3, timeout: r == null, late: false, lost: dung ? 0 : prevChuoi });
+    setTimeout(() => { g.i++; veCauGame(); }, dung ? 1300 : 3200);
   };
   document.querySelectorAll('#gOpts .opt').forEach(b => b.onclick = () => {
     if (xong) return; const k = +b.dataset.k;
@@ -99,12 +98,13 @@ function veCauGame() {
     document.querySelectorAll(`#gTf [data-tf="${k}"]`).forEach(n => { const on = (n.dataset.d === '1') === dsv[k]; n.classList.toggle('on', on); n.setAttribute('aria-pressed', on); });
   });
   if (tf) $('#gChot').onclick = () => ketThuc({ ...dsv });
-  if (khong) return;
+  if (khong) { gTimer = setInterval(() => SanKhau.tick(!xong), 200); return; }
   let lo = false;
   gTimer = setInterval(() => {
     const left = Math.max(0, giay * 1000 - ms()), bar = $('#gBar'); if (!bar) return clearInterval(gTimer);
     bar.style.width = left / (giay * 1000) * 100 + '%'; $('#gGiay').textContent = Math.ceil(left / 1000);
-    bar.classList.toggle('low', left <= 5000); if (left <= 5000 && !xong && !lo) { lo = true; hero('worry', 'Sắp hết giờ!'); }
+    bar.classList.toggle('low', left <= 5000); if (left <= 5000 && !xong && !lo) { lo = true; SanKhau.hurry(); }
+    SanKhau.tick(!xong);
     if (left <= 0) ketThuc(null);
   }, 100);
 }
@@ -124,6 +124,7 @@ function veKetQuaGame() {
     <p>Cấp ${r.cap} · ${so(r.xp)} XP</p></div>
   ${moi.length ? `<div class="banner ok" style="width:100%"><b>Thành tựu mới!</b>${moi.map(d => `${d.icon} ${esc(d.ten)} (+${d.xp} XP)`).join(' · ')}</div>` : ''}
   <div class="row"><button class="btn btn-primary" id="xem">Xem đáp án</button><button class="btn btn-ghost" id="hoso">Xem hồ sơ</button><button class="linkbtn" id="veDs">← Danh sách bài</button></div>`;
+  SanKhau.end('e:' + g.luot, ty * 100); $('#view').appendChild(SanKhau.el(g.hero, g.pet, (ME.ten || '').trim().split(/\s+/).pop()));
   $('#xem').onclick = () => { const id = g.luot; GM = null; xemLuot(id); };
   $('#hoso').onclick = () => { GM = null; chuyen('hs'); };
   $('#veDs').onclick = () => { GM = null; chuyen('home'); };

@@ -29,7 +29,7 @@ function veNav() {   // menu thay đổi theo trạng thái đăng nhập
 }
 function ve() {
   if (!ME && !CONG_KHAI.includes(view)) view = 'home';
-  veNav(); $('#thanh').innerHTML = '';
+  document.body.classList.remove('has-stage'); veNav(); $('#thanh').innerHTML = '';
   if (!ME && view === 'dn') return Chung.veDangNhap($('#view'), { kick: 'Năm học 2026–2027', tieuDe: 'Đăng nhập', vai: 'hs',
     mota: 'Đăng nhập để làm các bài thầy/cô đã giao.', nhanTk: 'Tên đăng nhập (tài khoản OLM)',
     goiY: 'Lần đầu: mật khẩu là ngày sinh viết liền, dạng ddmmyyyy (ví dụ 05022013).' }, n => { ME = n; view = 'home'; ve(); });
