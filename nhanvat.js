@@ -5,6 +5,13 @@ const HEROES = { robo:"Robo", kai:"Kai", mia:"Mia", zed:"Zed" };
 const HERO_UNLOCK = { robo:1, kai:1, mia:1, zed:1 };
 const PETS = { meo:"Mèo Cam", cun:"Cún Nâu", cu:"Cú Mèo", cao:"Cáo Lửa", tho:"Thỏ Bông" };
 const PET_UNLOCK = { meo:2, cun:3, cu:5, cao:7, tho:9 };
+// Nhân vật / thú cưng ẢNH (bản sao từ web GenAI): img/nv/<id>/<tư thế>.webp. Đăng ký thêm vào HEROES/PETS và mở khóa theo cấp.
+const NV = {"chopper": {"name": "Chopper", "cap": 8, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}, "goku": {"name": "Goku", "cap": 4, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}, "gokublue": {"name": "Goku Blue", "cap": 15, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}, "luffy": {"name": "Luffy", "cap": 3, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}, "luffy5": {"name": "Luffy Gear 5", "cap": 14, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}, "nami": {"name": "Nami", "cap": 5, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}, "naruto": {"name": "Naruto", "cap": 6, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}, "shiba": {"name": "Shiba Béo", "cap": 12, "kind": "pet", "poses": ["happy", "idle", "sad"]}, "steve": {"name": "Steve", "cap": 9, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}, "zoro": {"name": "Zoro", "cap": 10, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}};
+Object.keys(NV).forEach(id=>{ const v=NV[id]; if(v.kind==="pet"){ PETS[id]=v.name; PET_UNLOCK[id]=v.cap; } else { HEROES[id]=v.name; HERO_UNLOCK[id]=v.cap; } });
+function nvSVG(id, pose){
+  const v=NV[id], pet=v.kind==="pet", vb=pet?[80,76]:[120,124], p=v.poses.includes(pose)?pose:"idle", cls=pose==="special"?(v.poses.includes("special")?"nv-sp":"nv-sp nv-sp-gen"):"";
+  return `<svg${cls?` class="${cls}"`:""} viewBox="0 0 ${vb[0]} ${vb[1]}" aria-hidden="true"><image href="img/nv/${id}/${p}.webp" x="0" y="0" width="${vb[0]}" height="${vb[1]}" preserveAspectRatio="xMidYMax meet"/></svg>`;
+}
 const SKIN = "#F6C9A0";
 const ARMS = { idle:["M40 86 Q30 100 34 112","M80 86 Q90 100 86 112"], think:["M40 86 Q30 100 34 112","M80 86 Q102 66 86 36"],
   worry:["M40 86 Q22 78 37 63","M80 86 Q98 78 83 63"], happy:["M40 86 Q24 64 22 40","M80 86 Q96 64 98 40"],
@@ -25,6 +32,7 @@ function heroFace(pose, eye, ink){
 }
 // 4 nhân vật tự thiết kế, mở sẵn: Kai (ninja nhí, mặc định), Mia (tóc vàng), Robo (robot AI), Zed (người ngoài hành tinh). Đã gỡ Bin, Na, Leo, Sao.
 function heroSVG(id, pose){
+  if(NV[id] && NV[id].kind!=="pet") return nvSVG(id,pose);
   if(!["kai","mia","zed","robo"].includes(id)) id="kai";          // id lạ (nhân vật đã gỡ) -> Kai
   const A = ARMS[pose]||ARMS.idle;
   const skinHead = `<circle cx="60" cy="52" r="28" fill="${SKIN}"/>`;
@@ -66,6 +74,7 @@ function petMouth(pose,y,ink){
     : sline(`M36 ${y} Q38 ${y+3} 40 ${y} Q42 ${y+3} 44 ${y}`,ink,2);
 }
 function petSVG(id, pose){
+  if(NV[id] && NV[id].kind==="pet") return nvSVG(id,pose);
   pose = petPoseOf(pose);
   const sp = pose==="special", happy = pose==="happy", sad = pose==="sad", ink = "#2b2b33";
   const spg = (cls,ox,oy,inner) => `<g class="${cls}" style="transform-origin:${ox}px ${oy}px">${inner}</g>`;   // nhóm có điểm xoay riêng cho hoạt ảnh special

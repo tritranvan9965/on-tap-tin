@@ -302,3 +302,9 @@ body{font-family:var(--phong); font-variant-numeric:tabular-nums}
 .lt-kien>summary::-webkit-details-marker{display:none}
 .lt-kien[open]>summary{margin-bottom:8px}
 .lt-strip{max-height:200px;overflow:auto;padding:10px 12px;border:2px solid var(--line,#d8dee9);border-radius:var(--r-box,12px);background:var(--surface)}
+
+/* nhân vật ảnh: động tác đặc biệt của thú cưng ảnh */
+.sp-nv svg.nv-sp-gen{animation:spGen 2.4s ease-in-out 1}
+.sp-nv svg.nv-sp{animation:spHopS 1.2s ease-in-out 2}
+@keyframes spHopS{0%,100%{transform:none}50%{transform:translateY(-8px)}}
+@keyframes spGen{0%,100%{transform:none}15%{transform:scale(1.06,.92)}35%{transform:translateY(-12px) rotate(-6deg)}55%{transform:translateY(0) rotate(6deg)}75%{transform:rotate(-4deg)}}

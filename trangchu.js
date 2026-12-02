@@ -87,8 +87,8 @@ async function veCongKhai() {
     <div id="dsBo" class="stack" style="width:100%">${dsBoHtml()}</div></section>
   <section class="rv"><div class="sec-h"><span class="sec-i" style="--sc:var(--c-pink)" aria-hidden="true">🐾</span><h2>Bạn đồng hành</h2></div>
     <div class="card showcase"><p class="muted" style="margin:0">Chọn nhân vật, nuôi thú cưng. Lên cấp để mở khóa thêm.</p>
-      <div class="show-row">${heroes.map(h => `<div class="show-i">${svgHero(h, 'idle')}<b>${HEROES[h]}</b><span class="pill ok">Cấp 1</span></div>`).join('')}</div>
-      <div class="show-row">${pets.map(([p, c]) => `<div class="show-i">${svgPet(p, 'idle')}<b>${PETS[p]}</b><span class="pill">Cấp ${c}</span></div>`).join('')}</div></div></section>`;
+      <div class="show-row">${Object.keys(HEROES).sort((a, b) => HERO_UNLOCK[a] - HERO_UNLOCK[b]).map(h => `<div class="show-i">${svgHero(h, 'idle')}<b>${HEROES[h]}</b><span class="pill ${HERO_UNLOCK[h] <= 1 ? 'ok' : ''}">Cấp ${HERO_UNLOCK[h]}</span></div>`).join('')}</div>
+      <div class="show-row">${Object.keys(PETS).sort((a, b) => PET_UNLOCK[a] - PET_UNLOCK[b]).map(p => `<div class="show-i">${svgPet(p, 'idle')}<b>${PETS[p]}</b><span class="pill">Cấp ${PET_UNLOCK[p]}</span></div>`).join('')}</div></div></section>`;
   $('#dnNut').onclick = () => { view = 'dn'; ve(); scrollTo(0, 0); };
   $('#xemHoc').onclick = e => { e.preventDefault(); document.getElementById('bai-hoc').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
   khungBo(); hieuUng($('#view'));
