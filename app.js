@@ -26,7 +26,19 @@ function veNav() {   // menu thay đổi theo trạng thái đăng nhập
   const hien = ['lam', 'kq', 'chuanbi', 'game'].includes(view) ? 'home' : view === 'tk' ? 'hs' : view === 'bo' ? 'hoc' : view;
   nav.innerHTML = ml.map(([v, t]) => `<a class="tlink ${v === hien ? 'on' : ''}" href="#" data-v="${v}">${t}</a>`).join('');
   nav.querySelectorAll('.tlink').forEach(a => a.onclick = e => { e.preventDefault(); chuyen(a.dataset.v); document.body.classList.remove('menu-open'); });
+  veAva();
   $('#outBtn').hidden = !ME; $('#inBtn').hidden = !!ME || view === 'dn';
+}
+/* Ava (nhân vật đang chọn) ở góc phải = nút xem hồ sơ */
+let AVA = null;   // nhân vật đã biết, để khỏi gọi lại máy chủ mỗi lần vẽ
+function veAva() {
+  const b = $('#avaBtn'); b.hidden = !ME; if (!ME) { AVA = null; return; }
+  const hero = typeof HOSO !== 'undefined' && HOSO ? heroOf(HOSO) : AVA;
+  if (hero) AVA = hero;
+  b.innerHTML = hero ? `<span class="g-svg">${heroSVG(hero, 'idle')}</span>` : `<span class="ava-ch">${esc((ME.ten || '?').trim().split(/\s+/).pop()[0] || '?')}</span>`;
+  b.classList.toggle('on', view === 'hs');
+  b.onclick = () => chuyen('hs');
+  if (!hero && !veAva.dang) { veAva.dang = true; goi('ho-so').then(h => { AVA = heroOf(h); if (ME) veAva(); }).catch(() => {}).finally(() => { veAva.dang = false; }); }
 }
 function ve() {
   if (!ME && !CONG_KHAI.includes(view)) view = 'home';
