@@ -10,6 +10,7 @@ async function khoiDong() {
   ME = await Chung.khoiPhuc(); if (ME && ME.vai !== 'gv') { Chung.dangXuat(); ME = null; }
   document.querySelectorAll('.tlink').forEach(a => a.onclick = e => { e.preventDefault(); mau = null; chuyen(a.dataset.v); document.body.classList.remove('menu-open'); });
   $('#outBtn').onclick = () => { Chung.dangXuat(); ME = null; ve(); };
+  $('#lmBtn').onclick = async () => { tq = null; dsBai = null; maus = null; const y = scrollY; await ve(); scrollTo(0, y); toast('Đã làm mới.'); };
   ve();
 }
 function chuyen(v) { view = v; ve(); scrollTo(0, 0); }
@@ -17,6 +18,7 @@ async function ve() {
   const ok = ME && !ME.doi_mk;
   document.querySelectorAll('.tlink').forEach(a => a.classList.toggle('on', a.dataset.v === (['ct', 'sua', 'giao-lai'].includes(view) ? 'dg' : ['tao', 'suamau'].includes(view) ? 'bai' : view)));
   $('#nav').hidden = !ok; $('#menuBtn').hidden = !ok; $('#outBtn').hidden = !ME;
+  $('#lmBtn').hidden = !ok || !['tq', 'bai', 'dg', 'ct', 'hs'].includes(view);   // màn có dữ liệu; màn nhập liệu thì không (tránh mất chữ đang gõ)
   if (!ME) return Chung.veDangNhap($('#view'), { kick: 'Giáo viên', tieuDe: 'Trang giáo viên', mota: 'Giao bài, xem kết quả ôn tập và bài học.', nhanTk: 'Tên đăng nhập giáo viên', vai: 'gv' }, n => { ME = n; view = 'tq'; ve(); });
   if (ME.doi_mk) return Chung.veDoiMk($('#view'), true, () => { ME.doi_mk = false; ve(); });
   await nhanh(async () => { tq ||= await goi('gv/tong-quan'); })();
@@ -243,7 +245,7 @@ async function veChiTiet() {
   <div class="thanh-cong-cu"><select id="loc" class="input"><option value="">Tất cả lớp</option>${lops.map(l => `<option ${l === loc ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
     <button class="btn btn-ghost btn-sm" id="chonChua">Chọn HS chưa nộp</button><button class="btn btn-ghost btn-sm" id="chonThap">Chọn HS dưới 5 điểm</button>
     <button class="btn btn-primary btn-sm" id="them">Cho làm lại / gia hạn (+1 lượt) cho HS đã chọn</button></div>
-  <div class="table-wrap" style="width:100%"><table class="table bang-gv"><thead><tr><th></th><th>Lớp</th><th>Họ và tên</th><th>Trạng thái</th><th>Số lần</th><th>Điểm (thang 10)</th><th>Điểm game</th><th>Các lần</th><th>Nộp lúc</th></tr></thead><tbody>
+  <div class="table-wrap" style="width:100%"><table class="table bang-gv"><thead><tr><th><input type="checkbox" id="chonHet" aria-label="Chọn tất cả học sinh" title="Chọn / bỏ chọn tất cả"></th><th>Lớp</th><th>Họ và tên</th><th>Trạng thái</th><th>Số lần</th><th>Điểm (thang 10)</th><th>Điểm game</th><th>Các lần</th><th>Nộp lúc</th></tr></thead><tbody>
   ${hien.map(h => `<tr><td><input type="checkbox" data-hs="${h.id}" aria-label="Chọn ${esc(h.ten)}"></td><td>${esc(h.lop)}</td><td>${esc(h.ten)}</td>
     <td><span class="pill ${h.trang_thai === 'da_nop' ? 'ok' : h.trang_thai === 'dang_lam' ? 'warn' : ''}">${TT[h.trang_thai]}</span>${h.tre ? ' <span class="pill warn">trễ</span>' : ''}${h.them ? ` <span class="pill">+${h.them} lượt</span>` : ''}</td>
     <td class="num">${h.so_lan}</td><td class="num"><b>${so(h.diem)}</b></td><td class="num">${h.diem_game == null ? '–' : so(h.diem_game)}</td><td class="num">${h.diem_cac_lan.map(so).join(' · ') || '–'}</td><td class="num">${gio(h.nop_luc)}</td></tr>`).join('') || '<tr><td colspan="9" class="muted">Chưa có HS nào nhận bài này.</td></tr>'}</tbody></table></div>
@@ -253,8 +255,11 @@ async function veChiTiet() {
   $('#ve').onclick = () => chuyen('dg');
   $('#loc').onchange = e => { ct.loc = e.target.value; veChiTiet(); };
   const chon = f => document.querySelectorAll('[data-hs]').forEach(c => { c.checked = f(hien.find(h => h.id === +c.dataset.hs)); });
-  $('#chonChua').onclick = () => chon(h => h.trang_thai !== 'da_nop');
-  $('#chonThap').onclick = () => chon(h => h.diem != null && h.diem < 5);
+  const ov = () => [...document.querySelectorAll('[data-hs]')], capNhatHet = () => { const a = ov(), n = a.filter(c => c.checked).length, t = $('#chonHet'); t.checked = a.length > 0 && n === a.length; t.indeterminate = n > 0 && n < a.length; };
+  $('#chonHet').onchange = e => { ov().forEach(c => c.checked = e.target.checked); capNhatHet(); };
+  ov().forEach(c => c.addEventListener('change', capNhatHet));
+  $('#chonChua').onclick = () => { chon(h => h.trang_thai !== 'da_nop'); capNhatHet(); };
+  $('#chonThap').onclick = () => { chon(h => h.diem != null && h.diem < 5); capNhatHet(); };
   $('#them').onclick = () => {
     const ids = [...document.querySelectorAll('[data-hs]:checked')].map(c => +c.dataset.hs); if (!ids.length) return toast('Thầy/cô tick chọn HS trước.');
     hop('Cho làm lại', `<p>Cộng thêm <b>1 lượt làm</b> cho ${ids.length} học sinh đã chọn. HS có lượt thêm cũng làm được dù đã quá hạn. Các lần làm cũ vẫn giữ nguyên.</p>`, 'Cho làm lại', async () => { await goi(`gv/bai-giao/${ct.id}/them-luot`, { hs: ids, them: 1 }); toast('Đã cho thêm lượt.'); veChiTiet(); });
