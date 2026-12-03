@@ -1,6 +1,5 @@
-/* Luyện tập một bộ câu hỏi (trang "Bài học"): làm từng câu, chấm ngay, có bảng câu hỏi (đã làm / đúng / sai), lọc theo chủ đề,
-   ôn lại câu làm sai, và tab "Kiến thức" theo chủ đề. Chạy hoàn toàn trên trình duyệt, tiến độ lưu theo máy (và theo tài khoản nếu đã đăng nhập).
-   Không tính điểm nộp cho thầy/cô; bài thầy/cô giao thì làm ở trang chủ (chế độ Đấu trí) và không xem kiến thức.
+/* Trang "Bài học" của một bộ câu hỏi: tab "Chơi game" (chỉ HS đã đăng nhập; chế độ game duy nhất, xem game.js) và tab "Kiến thức" theo chủ đề.
+   Chưa đăng nhập chỉ xem được kiến thức. Không tính điểm nộp cho thầy/cô; bài thầy/cô giao thì làm ở trang chủ (chế độ Đấu trí) và không xem kiến thức.
    Cần: kho.js (KHO), design-1.css + luyen_tap.css. Gọi: veLuyenTap(bo, phanTuDom). */
 const LT = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -30,12 +29,13 @@ const LT = (() => {
     const dsSai = () => b.cau.filter(q => stOf(q) === 'bad');
     const dsHienTai = () => S.g === '_sai' ? dsSai() : phamVi();
 
+    const dn = typeof batDauTap === 'function' && typeof ME !== 'undefined' && !!ME;   // chỉ HS đã đăng nhập mới chơi được
     function veTab() {
-      const nSai = dsSai().length;
-      box.innerHTML = `<div class="row lt-tabs"><button class="chip" data-tab="lt" aria-pressed="${S.tab === 'lt'}">✏️ Luyện tập</button><button class="chip" data-tab="kt" aria-pressed="${S.tab === 'kt'}">📖 Kiến thức</button></div>
+      if (!dn) S.tab = 'kt';
+      box.innerHTML = `${dn ? `<div class="row lt-tabs"><button class="chip" data-tab="lt" aria-pressed="${S.tab === 'lt'}">🎮 Chơi game</button><button class="chip" data-tab="kt" aria-pressed="${S.tab === 'kt'}">📖 Kiến thức</button></div>` : '<div class="banner"><b>Đăng nhập để chơi</b>Chưa đăng nhập thì em chỉ xem được kiến thức. Muốn chơi ôn tập, hãy đăng nhập.</div>'}
         <div id="ltNoiDung" class="stack" style="width:100%"></div>`;
       box.querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { S.tab = x.dataset.tab; luu(); veTab(); });
-      S.tab === 'kt' ? veKienThuc(box.querySelector('#ltNoiDung')) : veLuyen(box.querySelector('#ltNoiDung'), nSai);
+      S.tab === 'kt' ? veKienThuc(box.querySelector('#ltNoiDung')) : veLuyen(box.querySelector('#ltNoiDung'));
     }
 
     /* ---------- Kiến thức theo chủ đề ---------- */
@@ -51,32 +51,15 @@ const LT = (() => {
     }
 
     /* ---------- Luyện tập ---------- */
-    function veLuyen(nd, nSai) {
-      const pv = phamVi(), ds = dsHienTai();
-      const nOk = pv.filter(q => stOf(q) === 'ok').length, nBad = pv.filter(q => stOf(q) === 'bad').length, nXong = nOk + nBad;
-      let i = ds.findIndex(q => q.id === S.cur); if (i < 0) { i = Math.max(0, ds.findIndex(q => !stOf(q))); S.cur = ds[i]?.id ?? null; }
-      const tieuDe = S.g === '_sai' ? 'Ôn lại câu làm sai' : S.g ? ten(b, S.g) || b.ten : 'Toàn bộ bộ câu hỏi';
-      let h = `<div class="lt-chips">
-        <label class="lt-sel"><span class="muted">Chủ đề</span><select id="ltChude" aria-label="Chọn chủ đề">
+    function veLuyen(nd) {   // chỉ có chế độ game (xem game.js: batDauTap)
+      const ds = phamVi();
+      nd.innerHTML = `<div class="lt-chips"><label class="lt-sel"><span class="muted">Chủ đề</span><select id="ltChude" aria-label="Chọn chủ đề">
           <option value="" ${S.g === '' ? 'selected' : ''}>Tất cả chủ đề (${b.cau.length} câu)</option>
-          ${coChuDe ? chuDe.map(c => `<option value="${esc(c.g)}" ${S.g === c.g ? 'selected' : ''}>${esc(c.ten)} (${b.cau.filter(q => q.g === c.g).length} câu)</option>`).join('') : ''}
-          <option value="_sai" ${S.g === '_sai' ? 'selected' : ''}>Câu làm sai${nSai ? ` (${nSai})` : ''}</option></select></label>
-        <span class="lt-sp"></span><button class="linkbtn" id="ltReset">${S.xoa ? 'Bấm lần nữa để xóa hết kết quả' : 'Làm lại từ đầu'}</button></div>
-        <div class="card stack lt-prog"><div class="row" style="justify-content:space-between"><b>${esc(tieuDe)}</b><span class="muted">Đã làm <b>${nXong}/${pv.length}</b> · Đúng <b>${nOk}</b> · Sai <b>${nBad}</b></span></div>
-        <div class="lt-bar"><i class="g" style="width:${pv.length ? nOk / pv.length * 100 : 0}%"></i><i class="r" style="width:${pv.length ? nBad / pv.length * 100 : 0}%"></i></div></div>`;
-      if (!ds.length) { nd.innerHTML = h + `<div class="banner"><b>${S.g === '_sai' ? 'Chưa có câu nào làm sai' : 'Không có câu hỏi'}</b>${S.g === '_sai' ? 'Làm thêm câu hỏi rồi quay lại đây để ôn lại.' : ''}</div>`; gan(nd); return; }
-      const q = ds[i], r = S.r[q.id], tn = ten(b, q.g), cdq = chuDe.find(c => c.g === q.g);
-      h += `<div class="lt-strip" aria-label="Danh sách câu hỏi">${bang(ds, q)}</div>
-        <article class="card stack lt-cau" aria-live="polite">
-        <div class="row"><span class="kick">${esc(nhan(q, b.cau.indexOf(q)))}${tn && coChuDe ? ' · ' + esc(tn) : ''}</span></div>
-        <p class="hoi">${esc(q.q)}</p>${q.img ? `<img class="anh" src="${q.img}" alt="Hình của câu hỏi">` : ''}
-        ${q.table ? `<div class="table-wrap"><table class="table">${q.table.map((hh, n) => `<tr>${hh.map(o => n ? `<td>${esc(o)}</td>` : `<th>${esc(o)}</th>`).join('')}</tr>`).join('')}</table></div>` : ''}
-        ${thanCau(q, r)}
-        <div class="lt-nav"><button class="btn btn-ghost" id="ltTruoc" ${i === 0 ? 'disabled' : ''}>← Câu trước</button>
-          <div class="row"><span class="pill">${i + 1}/${ds.length}</span>${stOf(q) ? '<button class="linkbtn" id="ltLai">Làm lại câu này</button>' : ''}</div>
-          <button class="btn btn-primary" id="ltSau" ${i === ds.length - 1 ? 'disabled' : ''}>Câu tiếp →</button></div></article>
-        ${cdq?.y ? `<details class="card kt lt-kien" id="ltKien" ${S.moKien ? 'open' : ''}><summary>📖 Xem kiến thức${coChuDe ? ': ' + esc(cdq.ten) : ''}</summary><ul>${cdq.y.map(y => `<li>${esc(y)}</li>`).join('')}</ul></details>` : ''}`;
-      nd.innerHTML = h; gan(nd, ds, i, q);
+          ${coChuDe ? chuDe.map(c => `<option value="${esc(c.g)}" ${S.g === c.g ? 'selected' : ''}>${esc(c.ten)} (${b.cau.filter(q => q.g === c.g).length} câu)</option>`).join('') : ''}</select></label></div>
+        ${ds.length ? `<div class="card stack"><h3>🎮 Chơi kiểu game</h3><p class="muted">${Math.min(20, ds.length)} câu ngẫu nhiên, có đồng hồ, điểm tốc độ và chuỗi đúng. Không nộp cho thầy/cô, không tính điểm.</p>
+        <div class="row"><button class="btn btn-primary btn-lg" id="ltGame">Bắt đầu chơi</button></div></div>` : '<div class="banner"><b>Không có câu hỏi</b></div>'}`;
+      nd.querySelector('#ltChude')?.addEventListener('change', e => { S.g = e.target.value; luu(); veTab(); });
+      nd.querySelector('#ltGame')?.addEventListener('click', () => batDauTap(b, ds));
     }
     function thanCau(q, r) {
       const xong = trangThai(q, r) !== '';

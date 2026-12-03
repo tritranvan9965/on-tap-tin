@@ -50,6 +50,7 @@ async function batDauChoi(id, nut) {
 }
 async function guiCau(g, id, r, m) {   // gửi từng câu lên máy chủ ngay (lỗi mạng: giữ lại, gửi cùng lần nộp)
   g.tl[id] = r ?? -1; g.ms[id] = m;
+  if (g.tap) return;   // luyện tập kiểu game: không gửi máy chủ
   g.cho.push(id);
   try { const ds = [...g.cho]; await goi(`luot/${g.luot}/luu`, { tl: Object.fromEntries(ds.map(i => [i, g.tl[i]])), ms: Object.fromEntries(ds.map(i => [i, g.ms[i]])) }); g.cho = g.cho.filter(i => !ds.includes(i)); }
   catch (e) { if (e.het) ve(); }
@@ -110,11 +111,35 @@ function veCauGame() {
 }
 async function ketThucGame() {
   clearInterval(gTimer); const g = GM;
+  if (g.tap) { const dung = g.cau.filter(c => g.tl[c.id] != null && g.tl[c.id] !== -1 && CHAM.chamCau(c.q, g.tl[c.id]) === 1).length; g.res = { dung, tong: g.cau.length, diem_game: g.diem }; g.pha = 'xong'; veKetQuaGame(); scrollTo(0, 0); return; }
   $('#view').innerHTML = '<p class="muted">Đang nộp bài và tính điểm…</p>';
   try { g.res = await goi(`luot/${g.luot}/nop`, { tl: g.tl, ms: g.ms }); g.pha = 'xong'; HOSO = null; veKetQuaGame(); scrollTo(0, 0); }
   catch (e) { if (e.het) return ve(); toast(e.message); $('#view').innerHTML = `<div class="banner no" style="width:100%"><b>Chưa nộp được</b>${esc(e.message)}</div><button class="btn btn-primary" id="thuLai">Thử nộp lại</button>`; $('#thuLai').onclick = ketThucGame; }
 }
+/* Luyện tập kiểu game (từ trang Bài học): cùng luật chơi, nhưng chạy trên máy, không nộp, không tính điểm cho thầy/cô, không tính XP */
+async function batDauTap(b, ds, nCau = 20) {
+  let hs = HOSO; if (!hs) { try { hs = HOSO = await goi('ho-so'); } catch (e) {} }
+  const cau = [...ds].sort(() => Math.random() - .5).slice(0, nCau).map(q => ({ id: q.id, q }));
+  if (!cau.length) return toast('Chưa có câu nào để chơi.');
+  GM = { tap: true, pool: ds, bo: b.ma, pha: 'choi', luot: 'tap' + Date.now(), bai: b.ten, lan: '', cfg: { giay: 30, giay_tf: 60, khong_gio: false }, cau, tl: {}, ms: {},
+    i: 0, diem: 0, chuoi: 0, hero: heroOf(hs || {}), pet: hs?.nhan_vat?.pet || '', cho: [] };
+  boChon = b.ma; view = 'game'; ve(); scrollTo(0, 0);
+}
+function veKetQuaTap() {
+  const g = GM, r = g.res, ty = r.tong ? r.dung / r.tong : 0;
+  $('#thanh').innerHTML = '';
+  $('#view').innerHTML = `<div class="stack"><span class="kick">Luyện tập kiểu game · ${esc(g.bai)}</span><h1>${ty >= .9 ? '⭐⭐⭐ Xuất sắc!' : ty >= .6 ? '⭐⭐ Khá lắm!' : '⭐ Cố lên!'}</h1></div>
+  <div class="card card-dark stack ketqua"><div class="g-sk g-sk-end"><span class="g-svg">${heroSVG(g.hero, ty >= .6 ? 'happy' : 'idle')}</span>${g.pet && PETS[g.pet] ? `<span class="g-svg g-pet">${petSVG(g.pet, ty >= .6 ? 'happy' : 'sad')}</span>` : ''}</div>
+    <span class="kick">Điểm game</span><b class="diem2 num">${so(r.diem_game)}</b><p>Đúng hoàn toàn ${r.dung}/${r.tong} câu.</p>
+    <p class="muted">Đây là luyện tập: không nộp cho thầy/cô và không tính XP.</p></div>
+  <div class="row"><button class="btn btn-primary" id="choiLai">Chơi lại</button><button class="linkbtn" id="veBai">← Về bài học</button></div>`;
+  SanKhau.end('e:' + g.luot, ty * 100); $('#view').appendChild(SanKhau.el(g.hero, g.pet, (ME.ten || '').trim().split(/\s+/).pop()));
+  const b = KHO.theo[g.bo];
+  $('#choiLai').onclick = () => batDauTap(b, g.pool, g.cau.length);
+  $('#veBai').onclick = () => { GM = null; boChon = g.bo; view = 'bo'; ve(); scrollTo(0, 0); };
+}
 function veKetQuaGame() {
+  if (GM.tap) return veKetQuaTap();
   const g = GM, r = g.res, moi = (r.thanh_tuu_moi || []).map(id => TT.theo[id]).filter(Boolean), ty = r.tong ? r.dung / r.tong : 0;
   $('#thanh').innerHTML = '';
   $('#view').innerHTML = `<div class="stack"><span class="kick">${esc(g.bai)} · lần ${g.lan}</span><h1>${ty >= .9 ? '⭐⭐⭐ Xuất sắc!' : ty >= .6 ? '⭐⭐ Khá lắm!' : '⭐ Cố lên!'}</h1></div>

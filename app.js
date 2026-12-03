@@ -23,7 +23,7 @@ function chuyen(v) { if (typeof gTimer !== 'undefined') { clearInterval(gTimer);
 function veNav() {   // menu thay đổi theo trạng thái đăng nhập
   const ml = ME ? [['home', 'Trang chủ'], ['hoc', 'Bài học'], ['hs', 'Hồ sơ'], ['bv', 'Bảng vàng']] : [['home', 'Trang chủ'], ['hoc', 'Bài học']];
   const nav = $('#nav'); nav.hidden = ME && ME.doi_mk;
-  const hien = ['lam', 'kq', 'chuanbi', 'game'].includes(view) ? 'home' : view === 'tk' ? 'hs' : view === 'bo' ? 'hoc' : view;
+  const hien = view === 'game' && GM?.tap ? 'hoc' : ['lam', 'kq', 'chuanbi', 'game'].includes(view) ? 'home' : view === 'tk' ? 'hs' : view === 'bo' ? 'hoc' : view;
   nav.innerHTML = ml.map(([v, t]) => `<a class="tlink ${v === hien ? 'on' : ''}" href="#" data-v="${v}">${t}</a>`).join('');
   nav.querySelectorAll('.tlink').forEach(a => a.onclick = e => { e.preventDefault(); chuyen(a.dataset.v); document.body.classList.remove('menu-open'); });
   veAva();

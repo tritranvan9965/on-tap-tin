@@ -148,7 +148,7 @@ VIEW.bo = function veBo() {
   const b = KHO.theo[boChon]; if (!b) { view = 'hoc'; return ve(); }
   const co = (b.chude || []).some(c => c.y);
   $('#view').innerHTML = `<div class="stack" style="gap:6px"><button class="linkbtn" id="ve">← Các bài học</button><div class="row k-${b.khoi}"><span class="kb kb-lg" aria-hidden="true">${KHOI_NHAN[b.khoi]}</span><div class="stack" style="gap:2px"><span class="kick">${KY_ICON[b.ky]} ${esc(KHO.KY[b.ky])} · ${esc(TEN_KHOI[b.khoi])}</span><h1>${esc(b.ten)}</h1></div></div><span class="muted">${b.cau.length} câu hỏi · ${(b.chude || []).length || 1} chủ đề</span></div>
-  <div class="banner" style="width:100%"><b>Luyện tập tự do</b>Em làm từng câu, chấm ngay, xem được kiến thức theo chủ đề. Kết quả luyện tập chỉ lưu trên máy này và không tính điểm. Bài thầy/cô giao thì làm ở trang chủ (không xem kiến thức khi đang làm).${ME ? '' : ' Muốn làm bài thầy/cô giao, hãy đăng nhập.'}</div>
+  <div class="banner" style="width:100%"><b>Ôn tập kiểu game</b>Em chơi ôn tập có đồng hồ, điểm tốc độ và chuỗi đúng; xem kiến thức ở tab "Kiến thức". Chơi ở đây không tính điểm. Bài thầy/cô giao thì làm ở trang chủ.${ME ? '' : ' Muốn chơi, hãy đăng nhập.'}</div>
   <div id="ltBox" style="width:100%"></div>
   ${b.tuluan?.length ? `<h2>Tự luận</h2>${b.tuluan.map((t, i) => `<details class="card kt"><summary><b>Câu ${i + 1}.</b> ${esc(t.q)}</summary><p><b>Gợi ý trả lời:</b> ${esc(t.a)}</p></details>`).join('')}` : ''}`;
   $('#ve').onclick = () => { view = 'hoc'; ve(); scrollTo(0, 0); };
