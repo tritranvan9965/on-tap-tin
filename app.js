@@ -6,6 +6,15 @@ const { $, esc, so, gio, goi } = Chung;
 const VIEW = {};   // các màn khác (ho_so.js, game.js) tự đăng ký vào đây
 
 let ME = null, view = 'home', bai = null, lam = null, CB = null;
+let GV = null;   // thầy/cô (GV hoặc QTV) đăng nhập ở web HS: xem như khách, thêm nút "Trang GV"
+/* gv.html giữ phiên ở khoá riêng (tienTo + 'gv'): bấm "Trang GV" thì chép phiên sang để khỏi đăng nhập lại; thoát ở đây thì bỏ luôn phiên đã chép. */
+function phienGV(chep) {
+  try {
+    const k = (window.CAUHINH?.tienTo || 'othk1') + 'gv:', t = JSON.stringify(Chung.doc('token', null));
+    if (chep) { localStorage.setItem(k + 'token', t); localStorage.setItem(k + 'nguoi', JSON.stringify(GV)); }
+    else if (localStorage.getItem(k + 'token') === t) { localStorage.removeItem(k + 'token'); localStorage.removeItem(k + 'nguoi'); }
+  } catch (e) {}
+}
 const cau = id => KHO.cau(lam.bo, id);
 const daLam = (q, r) => q.t === 'mc' ? r != null : q.t === 'multi' ? !!r?.length : !!r && q.o.every((_, i) => r[i] != null);
 const hanText = h => h ? gio(h) : 'không có hạn';
@@ -13,8 +22,8 @@ const hanText = h => h ? gio(h) : 'không có hạn';
 /* ---------- khung chung ---------- */
 const CONG_KHAI = ['home', 'hoc', 'bo', 'dn'];   // màn xem được khi chưa đăng nhập
 async function khoiDong() {
-  ME = await Chung.khoiPhuc(); if (ME && ME.vai !== 'hs') { Chung.dangXuat(); ME = null; }
-  $('#outBtn').onclick = () => { Chung.dangXuat(); ME = null; bai = null; lam = null; HOSO = null; view = 'home'; ve(); };
+  ME = await Chung.khoiPhuc(); if (ME && ME.vai === 'gv') { GV = ME; ME = null; } else if (ME && ME.vai !== 'hs') { Chung.dangXuat(); ME = null; }
+  $('#outBtn').onclick = () => { if (GV) phienGV(false); Chung.dangXuat(); ME = null; GV = null; bai = null; lam = null; HOSO = null; view = 'home'; ve(); };
   $('#inBtn').onclick = () => { view = 'dn'; ve(); scrollTo(0, 0); };
   $('#menuBtn').hidden = false;
   ve();
@@ -24,10 +33,11 @@ function veNav() {   // menu thay đổi theo trạng thái đăng nhập
   const ml = ME ? [['home', 'Trang chủ'], ['hoc', 'Bài học'], ['hs', 'Hồ sơ'], ['bv', 'Bảng vàng']] : [['home', 'Trang chủ'], ['hoc', 'Bài học']];
   const nav = $('#nav'); nav.hidden = ME && ME.doi_mk;
   const hien = view === 'game' && GM?.tap ? 'hoc' : ['lam', 'kq', 'chuanbi', 'game'].includes(view) ? 'home' : view === 'tk' ? 'hs' : view === 'bo' ? 'hoc' : view;
-  nav.innerHTML = ml.map(([v, t]) => `<a class="tlink ${v === hien ? 'on' : ''}" href="#" data-v="${v}">${t}</a>`).join('');
-  nav.querySelectorAll('.tlink').forEach(a => a.onclick = e => { e.preventDefault(); chuyen(a.dataset.v); document.body.classList.remove('menu-open'); });
+  nav.innerHTML = ml.map(([v, t]) => `<a class="tlink ${v === hien ? 'on' : ''}" href="#" data-v="${v}">${t}</a>`).join('') + (GV ? '<a class="tlink" href="gv.html" id="toiGV">Trang GV</a>' : '');
+  if (GV) $('#toiGV').onclick = () => phienGV(true);
+  nav.querySelectorAll('.tlink[data-v]').forEach(a => a.onclick = e => { e.preventDefault(); chuyen(a.dataset.v); document.body.classList.remove('menu-open'); });
   veAva();
-  $('#outBtn').hidden = !ME; $('#inBtn').hidden = !!ME || view === 'dn';   // đã vào thì ava ở góc phải thay cho nút này
+  $('#outBtn').hidden = !ME && !GV; $('#inBtn').hidden = !!ME || !!GV || view === 'dn';   // đã vào thì ava ở góc phải thay cho nút này
 }
 /* Ava (nhân vật đang chọn) ở góc phải = nút xem hồ sơ */
 let AVA = null;   // nhân vật đã biết, để khỏi gọi lại máy chủ mỗi lần vẽ
@@ -45,10 +55,17 @@ function veAva() {
 function ve() {
   if (!ME && !CONG_KHAI.includes(view)) view = 'home';
   document.body.classList.remove('has-stage'); veNav(); $('#thanh').innerHTML = '';
-  if (!ME && view === 'dn' && VAO_NHANH) return Chung.veChonTen($('#view'), { kick: 'Năm học 2026–2027', tieuDe: 'Vào làm bài' }, n => { ME = n; view = 'home'; ve(); });
-  if (!ME && view === 'dn') return Chung.veDangNhap($('#view'), { kick: 'Năm học 2026–2027', tieuDe: 'Đăng nhập', vai: 'hs',
+  const vao = n => { if (n.vai === 'gv') { GV = n; ME = null; } else { GV = null; ME = n; } view = 'home'; ve(); };
+  if (!ME && view === 'dn' && VAO_NHANH && !ve.gvDn) {
+    Chung.veChonTen($('#view'), { kick: 'Năm học 2026–2027', tieuDe: 'Vào làm bài' }, vao);
+    $('#view').insertAdjacentHTML('beforeend', '<p class="muted">Thầy/cô: <a href="#" id="gvDn">đăng nhập tài khoản giáo viên</a></p>');
+    $('#gvDn').onclick = e => { e.preventDefault(); ve.gvDn = true; ve(); };
+    return;
+  }
+  if (!ME && view === 'dn' && ve.gvDn) { ve.gvDn = false; return Chung.veDangNhap($('#view'), { kick: 'Giáo viên', tieuDe: 'Đăng nhập giáo viên', vai: 'gv', nhanTk: 'Tên đăng nhập giáo viên' }, vao); }
+  if (!ME && view === 'dn') return Chung.veDangNhap($('#view'), { kick: 'Năm học 2026–2027', tieuDe: 'Đăng nhập',
     mota: 'Đăng nhập để làm các bài thầy/cô đã giao.', nhanTk: 'Tên đăng nhập (tài khoản OLM)',
-    goiY: 'Lần đầu: mật khẩu là ngày sinh viết liền, dạng ddmmyyyy (ví dụ 05022013).' }, n => { ME = n; view = 'home'; ve(); });
+    goiY: 'Lần đầu: mật khẩu là ngày sinh viết liền, dạng ddmmyyyy (ví dụ 05022013).' }, vao);
   if (ME && ME.doi_mk) return Chung.veDoiMk($('#view'), true, () => { ME.doi_mk = false; ve(); });
   if (view === 'dn') view = 'home';
   if (VIEW[view]) return VIEW[view]();

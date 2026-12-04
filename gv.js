@@ -28,7 +28,11 @@ async function ve() {
   if (view === 'tao' || view === 'suamau') return veFormMau(view);
   if (view === 'moi' || view === 'sua' || view === 'giao-lai') return veGiao(view);
   if (view === 'hs') return veHocSinh();
-  if (view === 'tk') { $('#view').innerHTML = '<div class="stack"><h1>Tài khoản</h1><p class="muted">Tên đăng nhập: ' + esc(ME.tk) + '</p></div><div id="mkBox" style="width:100%"></div>'; return Chung.veDoiMk($('#mkBox'), false, () => chuyen('dg')); }
+  if (view === 'tk') {
+    $('#view').innerHTML = '<div class="stack"><h1>Tài khoản</h1><p class="muted">Tên đăng nhập: ' + esc(ME.tk) + ' · ' + (ME.qtv ? 'Quản trị viên' : 'Giáo viên') + '</p></div><div id="mkBox" style="width:100%"></div>';
+    if (!ME.qtv) return $('#mkBox').innerHTML = '<div class="banner" style="width:100%"><b>Tài khoản giáo viên dùng chung</b>Xem được mọi lớp, giao bài, đóng/mở bài, cho thêm lượt. Đặt lại mật khẩu học sinh, xoá bài và đổi mật khẩu tài khoản này do quản trị viên làm.</div>';
+    return Chung.veDoiMk($('#mkBox'), false, () => chuyen('dg'));
+  }
   if (view === 'ct') return veChiTiet();
   return veDanhSach();   // 'dg': các bài đã giao
 }
@@ -49,7 +53,7 @@ async function veTongQuan() {
   let d; await nhanh(async () => { d = await goi('gv/so-lieu'); })(); if (!d) return;
   const t = d.tong, maxTb = 10;
   $('#view').innerHTML = `<div class="row" style="justify-content:space-between;width:100%"><div class="stack" style="gap:4px"><span class="kick">Tổng quan</span><h1>Tình hình học tập</h1></div>
-    <div class="row"><label for="hienTen" class="muted">Bảng vàng của HS hiện</label><select id="hienTen" class="input" style="width:auto"><option value="gon" ${d.hien_ten === 'gon' ? 'selected' : ''}>tên viết gọn (N. V. An)</option><option value="day_du" ${d.hien_ten === 'day_du' ? 'selected' : ''}>tên đầy đủ</option><option value="an" ${d.hien_ten === 'an' ? 'selected' : ''}>không hiện tên</option></select></div></div>
+    ${ME.qtv ? `<div class="row"><label for="hienTen" class="muted">Bảng vàng của HS hiện</label><select id="hienTen" class="input" style="width:auto"><option value="gon" ${d.hien_ten === 'gon' ? 'selected' : ''}>tên viết gọn (N. V. An)</option><option value="day_du" ${d.hien_ten === 'day_du' ? 'selected' : ''}>tên đầy đủ</option><option value="an" ${d.hien_ten === 'an' ? 'selected' : ''}>không hiện tên</option></select></div>` : ''}</div>
   <div class="so-lieu">
     <div class="card"><span class="muted">HS đã dùng</span><b class="num">${t.hs_da_dung}/${t.n_hs}</b></div>
     <div class="card"><span class="muted">Hoạt động hôm nay</span><b class="num">${t.hom_nay} HS</b></div>
@@ -67,7 +71,7 @@ async function veTongQuan() {
     ${d.top.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.ten)}</td><td>${esc(r.lop)}</td><td class="num"><b>${so(r.tb)}</b></td><td class="num">${r.bai}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Chưa có bài nộp.</td></tr>'}</tbody></table></div></div>
     <div class="stack"><h2>Câu sai nhiều nhất</h2><div class="table-wrap" style="width:100%"><table class="table bang-gv"><thead><tr><th>Câu</th><th>Nội dung</th><th>Chưa đúng</th></tr></thead><tbody>
     ${d.cau_sai.map(c => { const q = KHO.cau(c.bo, c.id); return `<tr><td>${esc(q?.label || c.id)}</td><td class="rong">${esc((q?.q || '').slice(0, 90))}</td><td class="num">${Math.round(c.sai / c.tong * 100)}% (${c.sai}/${c.tong})</td></tr>`; }).join('') || '<tr><td colspan="3" class="muted">Chưa đủ dữ liệu (cần ít nhất 3 lượt trả lời mỗi câu).</td></tr>'}</tbody></table></div></div></div>`;
-  $('#hienTen').onchange = nhanh(async e => { await goi('gv/cai-dat', { hien_ten: e.target.value }); toast('Đã lưu. Bảng vàng cập nhật trong khoảng 1 phút.'); });
+  if ($('#hienTen')) $('#hienTen').onchange = nhanh(async e => { await goi('gv/cai-dat', { hien_ten: e.target.value }); toast('Đã lưu. Bảng vàng cập nhật trong khoảng 1 phút.'); });
 }
 
 /* ---------- danh sách bài đã giao ---------- */
@@ -101,7 +105,7 @@ async function veBaiMau() {
   const ve2 = () => { const t = ($('#timBai')?.value || '').toLowerCase(), r = maus.filter(m => (m.ten + ' ' + m.ten_bo).toLowerCase().includes(t));
     $('#dsMau').innerHTML = r.map(m => `<div class="card stack bai"><span class="kick">${esc(KHO.KY[m.ky] || '')} · ${esc(TEN_KHOI[m.khoi] || '')}</span><h3>${esc(m.ten)}</h3>
       <span class="muted">${moTa(m)} · ${m.khong_gio ? 'không giới hạn giờ' : m.giay + ' giây/câu'}</span><span class="muted">Đã giao ${m.n_giao} lần</span>
-      <div class="hang-nut"><button class="btn btn-primary btn-sm" data-giao="${m.id}">Giao bài</button><button class="btn btn-ghost btn-sm" data-sua="${m.id}">Sửa</button><button class="btn btn-ghost btn-sm" data-nb="${m.id}">Nhân bản</button><button class="btn btn-ghost btn-sm" data-xoa="${m.id}">Xóa</button></div></div>`).join('') || '<p class="muted">Không thấy bài nào.</p>';
+      <div class="hang-nut"><button class="btn btn-primary btn-sm" data-giao="${m.id}">Giao bài</button><button class="btn btn-ghost btn-sm" data-sua="${m.id}">Sửa</button><button class="btn btn-ghost btn-sm" data-nb="${m.id}">Nhân bản</button>${ME.qtv ? `<button class="btn btn-ghost btn-sm" data-xoa="${m.id}">Xóa</button>` : ''}</div></div>`).join('') || '<p class="muted">Không thấy bài nào.</p>';
     document.querySelectorAll('[data-giao]').forEach(b => b.onclick = () => { mauChon = +b.dataset.giao; mau = null; chuyen('moi'); });
     document.querySelectorAll('[data-sua]').forEach(b => b.onclick = () => { mau = maus.find(m => m.id === +b.dataset.sua); sauTao = null; chuyen('suamau'); });
     document.querySelectorAll('[data-nb]').forEach(b => b.onclick = nhanh(async () => { await goi(`gv/bai-mau/${b.dataset.nb}/nhan-ban`, {}); toast('Đã nhân bản.'); veBaiMau(); }));
@@ -239,7 +243,7 @@ async function veChiTiet() {
   <div class="row" style="justify-content:space-between;width:100%"><div class="stack" style="gap:4px"><button class="linkbtn" id="ve">← Danh sách bài</button><h1>${esc(b.tieu_de)}</h1>
     <span class="muted">${esc(KHO.tenBo(b.bo))} · ${b.so_cau ? b.so_cau + ' câu' : 'cả chủ đề'} · ${b.khong_gio ? 'không giới hạn giờ' : b.giay + ' giây/câu (đúng/sai ' + b.giay_tf + ')'} · tối đa ${b.so_lan} lần · tính điểm ${b.cach_tinh === 'cao' ? 'cao nhất' : b.cach_tinh === 'cuoi' ? 'lần cuối' : 'lần đầu'} · hạn ${b.han ? gio(b.han) : 'không có'}${b.trang_thai === 'dong' ? ' · ĐÃ ĐÓNG' : ''}</span></div>
     <div class="hang-nut"><button class="btn btn-ghost btn-sm" id="csv">Tải CSV điểm</button><button class="btn btn-ghost btn-sm" id="gl">Giao lại</button><button class="btn btn-ghost btn-sm" id="sua">Sửa hạn / số lần</button>
-      <button class="btn btn-ghost btn-sm" id="dong">${b.trang_thai === 'mo' ? 'Đóng bài' : 'Mở lại bài'}</button><button class="btn btn-danger btn-sm" id="xoa">Xoá</button></div></div>
+      <button class="btn btn-ghost btn-sm" id="dong">${b.trang_thai === 'mo' ? 'Đóng bài' : 'Mở lại bài'}</button>${ME.qtv ? '<button class="btn btn-danger btn-sm" id="xoa">Xoá</button>' : ''}</div></div>
   <div class="so-lieu"><div class="card"><span class="muted">Đã nộp</span><b class="num">${dem('da_nop')}/${hien.length}</b></div><div class="card"><span class="muted">Đang làm</span><b class="num">${dem('dang_lam')}</b></div>
     <div class="card"><span class="muted">Chưa làm</span><b class="num">${dem('chua_lam')}</b></div><div class="card"><span class="muted">Điểm trung bình</span><b class="num">${so(tb)}</b></div></div>
   <div class="thanh-cong-cu"><select id="loc" class="input"><option value="">Tất cả lớp</option>${lops.map(l => `<option ${l === loc ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
@@ -272,7 +276,7 @@ async function veChiTiet() {
   $('#gl').onclick = () => { mau = { ...lay(goc), tieu_de: goc.tieu_de + ' (giao lại)', han: Date.now() + 3 * 864e5, dich: { lop: [], khoi: [], hs: [] } }; chuyen('giao-lai'); };
   $('#sua').onclick = () => { mau = lay(goc); chuyen('sua'); };
   $('#dong').onclick = nhanh(async () => { await goi(`gv/bai-giao/${ct.id}/trang-thai`, { trang_thai: b.trang_thai === 'mo' ? 'dong' : 'mo' }); veChiTiet(); });
-  $('#xoa').onclick = () => hop('Xoá bài giao?', `<p>Xoá "<b>${esc(b.tieu_de)}</b>" cùng <b>toàn bộ lượt làm và điểm</b> của học sinh. Không khôi phục được. Nếu chỉ muốn học sinh thôi làm, hãy dùng "Đóng bài".</p>`, 'Xoá hẳn', async () => { await goi(`gv/bai-giao/${ct.id}/xoa`, {}); toast('Đã xoá.'); chuyen('dg'); });
+  if ($('#xoa')) $('#xoa').onclick = () => hop('Xoá bài giao?', `<p>Xoá "<b>${esc(b.tieu_de)}</b>" cùng <b>toàn bộ lượt làm và điểm</b> của học sinh. Không khôi phục được. Nếu chỉ muốn học sinh thôi làm, hãy dùng "Đóng bài".</p>`, 'Xoá hẳn', async () => { await goi(`gv/bai-giao/${ct.id}/xoa`, {}); toast('Đã xoá.'); chuyen('dg'); });
 }
 
 /* ---------- học sinh ---------- */
@@ -282,7 +286,7 @@ async function veHocSinh() {
   const lops = [...new Set(ds.map(h => h.lop))].sort(), st = { lop: '', t: '' };
   $('#view').innerHTML = `<div class="stack"><span class="kick">Quản lí</span><h1>Học sinh (${ds.length})</h1></div>
   <div class="thanh-cong-cu"><select id="l" class="input"><option value="">Chọn lớp…</option>${lops.map(l => `<option>${esc(l)}</option>`).join('')}</select><input id="t" class="input" placeholder="Tìm theo tên / tên đăng nhập"></div>
-  <p class="muted">Chọn lớp hoặc gõ tên để xem. "Đặt lại mật khẩu" đưa mật khẩu về ngày sinh (ddmmyyyy), HS sẽ phải đặt mật khẩu mới ở lần vào sau. "Đề cương" là bộ câu HS làm: chuyển HS hòa nhập sang Tin 8 rút gọn ở đây.</p>
+  <p class="muted">Chọn lớp hoặc gõ tên để xem.${ME.qtv ? ' "Đặt lại mật khẩu" đưa mật khẩu về ngày sinh (ddmmyyyy), HS sẽ phải đặt mật khẩu mới ở lần vào sau.' : ''} "Đề cương" là bộ câu HS làm: chuyển HS hòa nhập sang Tin 8 rút gọn ở đây.</p>
   <div id="kq" style="width:100%"></div>`;
   const ve2 = () => {
     const t = st.t.toLowerCase(), r = ds.filter(h => (!st.lop || h.lop === st.lop) && (!t || (h.ten + ' ' + h.tk).toLowerCase().includes(t)));
@@ -290,7 +294,7 @@ async function veHocSinh() {
     $('#kq').innerHTML = `<div class="table-wrap"><table class="table bang-gv"><thead><tr><th>Lớp</th><th>Họ và tên</th><th>Tên đăng nhập</th><th>Đề cương</th><th>Mật khẩu</th><th></th></tr></thead><tbody>
     ${r.slice(0, 200).map(h => `<tr><td>${esc(h.lop)}</td><td>${esc(h.ten)}</td><td>${esc(h.tk)}</td>
       <td><select class="input" data-k="${h.id}" style="min-height:36px">${Object.entries(TEN_KHOI).map(([k, v]) => `<option value="${k}" ${h.khoi === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
-      <td>${h.da_doi ? '<span class="pill ok">đã tự đặt</span>' : '<span class="pill">mặc định</span>'}</td><td><button class="btn btn-ghost btn-sm" data-r="${h.id}" data-ten="${esc(h.ten)}">Đặt lại mật khẩu</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Không thấy.</td></tr>'}</tbody></table></div>${r.length > 200 ? '<p class="muted">Chỉ hiện 200 HS đầu, hãy lọc thêm.</p>' : ''}`;
+      <td>${h.da_doi ? '<span class="pill ok">đã tự đặt</span>' : '<span class="pill">mặc định</span>'}</td><td>${ME.qtv ? `<button class="btn btn-ghost btn-sm" data-r="${h.id}" data-ten="${esc(h.ten)}">Đặt lại mật khẩu</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Không thấy.</td></tr>'}</tbody></table></div>${r.length > 200 ? '<p class="muted">Chỉ hiện 200 HS đầu, hãy lọc thêm.</p>' : ''}`;
     document.querySelectorAll('[data-k]').forEach(s => s.onchange = nhanh(async () => { await goi(`gv/hoc-sinh/${s.dataset.k}/khoi`, { khoi: s.value }); ds.find(h => h.id === +s.dataset.k).khoi = s.value; tq = null; toast('Đã đổi đề cương.'); }));
     document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => hop('Đặt lại mật khẩu', `<p>Đưa mật khẩu của <b>${esc(b.dataset.ten)}</b> về ngày sinh (ddmmyyyy)?</p>`, 'Đặt lại', async () => { await goi(`gv/hoc-sinh/${b.dataset.r}/dat-lai-mk`, {}); ds.find(h => h.id === +b.dataset.r).da_doi = 0; toast('Đã đặt lại.'); ve2(); }));
   };
