@@ -91,6 +91,7 @@ body{font-family:var(--phong); font-variant-numeric:tabular-nums}
 .bv-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
 /* Đấu trí */
 .g-top{display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%}
+.g-nop-row{justify-content:flex-end;width:100%;margin-bottom:-8px}
 .g-diem{font-size:1.8rem;font-weight:800}
 .g-clock{position:relative;width:100%;height:28px;border-radius:999px;background:var(--dis-bg);overflow:hidden;display:flex;align-items:center;justify-content:center}
 .g-clock > i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--navy-fill);transition:width .1s linear}

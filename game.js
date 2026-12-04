@@ -91,6 +91,7 @@ function veCauGame() {
   $('#thanh').innerHTML = '';
   const cd = g.tap && (KHO.theo[g.bo]?.chude || []).find(x => x.g === q.g && x.y && x.y.length);
   $('#view').innerHTML = `
+  <div class="row g-nop-row"><button type="button" class="btn btn-ghost btn-sm" id="gNop">${g.tap ? 'Kết thúc' : '📤 Nộp bài'}</button></div>
   <div class="lt-strip g-ds" aria-label="Danh sách câu hỏi">${gDanhSach(g)}</div>
   <div class="g-top"><span class="pill">Câu ${g.i + 1}/${g.cau.length}</span><span class="g-diem num" id="gDiem">${so(g.diem)}</span><span class="pill warn" id="gChuoi">${g.chuoi > 1 ? '🔥 chuỗi ' + g.chuoi : 'Chuỗi 0'}</span></div>
   ${khong ? '<div class="g-clock g-khong"><span>Không giới hạn thời gian</span></div>' : `<div class="g-clock" role="timer" aria-label="Thời gian còn lại"><i id="gBar"></i><span class="num" id="gGiay">${giay}</span></div>`}
@@ -102,6 +103,7 @@ function veCauGame() {
     ${multi || tf ? '<button class="btn btn-primary" id="gChot">Chốt đáp án</button>' : ''}</article>
   ${cd ? `<details class="card kt lt-kien" id="gKien" ${g.moKien ? 'open' : ''}><summary>📖 Xem kiến thức: ${esc(cd.ten)}</summary><ul>${cd.y.map(y => `<li>${esc(y)}</li>`).join('')}</ul></details>` : ''}`;
   $('#gKien')?.addEventListener('toggle', e => { g.moKien = e.target.open; });
+  $('#gNop').onclick = () => hoiNopSom(g);
   document.querySelectorAll('.g-ds [data-gi]').forEach(b => b.onclick = () => {   // luyện tập: nhảy sang câu chưa làm (câu đang làm bỏ dở, quay lại sau)
     const j = +b.dataset.gi; if (xong || j === g.i) return; clearInterval(gTimer); g.i = j; veCauGame(); scrollTo(0, 0);
   });
@@ -120,7 +122,7 @@ function veCauGame() {
     $('#gChot')?.setAttribute('disabled', ''); $('#gDiem').textContent = so(g.diem); $('#gChuoi').textContent = g.chuoi > 1 ? '🔥 chuỗi ' + g.chuoi : 'Chuỗi 0';
     SanKhau.react({ ok: dung, streak: g.chuoi, fast: dung && !khong && m < giay * 1000 / 3, timeout: r == null, late: false, lost: dung ? 0 : prevChuoi });
     const iNay = g.i;
-    setTimeout(() => { if (GM !== g || g.i !== iNay || view !== 'game') return; g.i = gCauTiep(g); veCauGame(); }, dung ? 1300 : 3200);
+    setTimeout(() => { if (GM !== g || g.pha !== 'choi' || g.i !== iNay || view !== 'game') return; g.i = gCauTiep(g); veCauGame(); }, dung ? 1300 : 3200);
   };
   document.querySelectorAll('#gOpts .opt').forEach(b => b.onclick = () => {
     if (xong) return; const k = +b.dataset.k;
@@ -143,8 +145,19 @@ function veCauGame() {
     if (left <= 0) ketThuc(null);
   }, 100);
 }
+/* Nộp bài sớm (chưa làm hết): hỏi lại trước; câu chưa làm tính 0 điểm */
+function hoiNopSom(g) {
+  const con = g.cau.filter(c => !gDaLam(g, c)).length;
+  document.getElementById('gHop')?.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div id="gHop" class="modal-ov" role="dialog" aria-modal="true" aria-labelledby="gHopT"><div class="modal">
+    <div class="modal-h"><h3 id="gHopT">${g.tap ? 'Kết thúc luyện tập?' : 'Nộp bài ngay?'}</h3><button class="modal-x" aria-label="Đóng" onclick="closeModal('gHop')">×</button></div>
+    <p>${con ? `Em còn <b>${con} câu chưa làm</b>${g.tap ? '.' : ', các câu này tính 0 điểm.'}` : 'Em đã làm hết các câu.'}${g.tap ? '' : ' Nộp rồi là không làm tiếp lượt này được nữa.'}</p>
+    <div class="row"><button class="btn btn-primary" id="gHopOk">${g.tap ? 'Kết thúc' : 'Nộp bài'}</button><button class="btn btn-ghost" onclick="closeModal('gHop')">Làm tiếp</button></div></div></div>`);
+  $('#gHopOk').onclick = () => { closeModal('gHop'); if (GM === g && g.pha === 'choi') ketThucGame(); };
+  openModal('gHop');
+}
 async function ketThucGame() {
-  clearInterval(gTimer); const g = GM;
+  clearInterval(gTimer); const g = GM; g.pha = 'nop';   // đang nộp: câu đang chờ không tự chuyển tiếp nữa
   if (g.tap) { const dung = g.cau.filter(c => g.tl[c.id] != null && g.tl[c.id] !== -1 && CHAM.chamCau(c.q, g.tl[c.id]) === 1).length; g.res = { dung, tong: g.cau.length, diem_game: g.diem }; g.pha = 'xong'; veKetQuaGame(); scrollTo(0, 0); return; }
   $('#view').innerHTML = '<p class="muted">Đang nộp bài và tính điểm…</p>';
   try { g.res = await goi(`luot/${g.luot}/nop`, { tl: g.tl, ms: g.ms }); g.pha = 'xong'; HOSO = null; veKetQuaGame(); scrollTo(0, 0); }
@@ -159,6 +172,20 @@ async function batDauTap(b, ds, nCau = 20) {
     i: 0, diem: 0, chuoi: 0, hero: heroOf(hs || {}), pet: hs?.nhan_vat?.pet || '', cho: [] };
   boChon = b.ma; view = 'game'; ve(); scrollTo(0, 0);
 }
+/* Các câu của ván (đã khoá, có đáp án) hiện ngay dưới phần kết quả, cùng thứ tự đáp án như lúc làm */
+function gXemLai(g) {
+  return `<h2 id="gXemLai" style="scroll-margin-top:80px">Xem lại các câu</h2>` + g.cau.map((c, i) => {
+    const q = c.q, o = q.t === 'tf' || q.o.some(s => /tất cả|cả 3|cả ba/i.test(s)) ? q.o.map((_, k) => k) : Chung.xaoCoHat(q.o.map((_, k) => k), g.luot + ':' + c.id), r = g.tl[c.id];
+    return theCau(q, o, r === -1 ? null : r, i, true);
+  }).join('');
+}
+// Thầy + nhân vật (cố định ở góc màn hình) ẩn đi khi HS cuộn tới phần xem lại, để không che đáp án
+function gAnKhiXemLai() {
+  const h = document.getElementById('gXemLai'), st = document.querySelector('.g-stage');
+  if (st) st.style.visibility = h && h.getBoundingClientRect().top < innerHeight * .8 ? 'hidden' : '';
+}
+addEventListener('scroll', gAnKhiXemLai, { passive: true });
+const gXuong = () => document.getElementById('gXemLai')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 function veKetQuaTap() {
   const g = GM, r = g.res, ty = r.tong ? r.dung / r.tong : 0;
   $('#thanh').innerHTML = '';
@@ -166,8 +193,10 @@ function veKetQuaTap() {
   <div class="card card-dark stack ketqua"><div class="g-sk g-sk-end"><span class="g-svg">${heroSVG(g.hero, ty >= .6 ? 'happy' : 'idle')}</span>${g.pet && PETS[g.pet] ? `<span class="g-svg g-pet">${petSVG(g.pet, ty >= .6 ? 'happy' : 'sad')}</span>` : ''}</div>
     <span class="kick">Điểm game</span><b class="diem2 num">${so(r.diem_game)}</b><p>Đúng hoàn toàn ${r.dung}/${r.tong} câu.</p>
     <p class="muted">Đây là luyện tập: không nộp cho thầy/cô và không tính XP.</p></div>
-  <div class="row"><button class="btn btn-primary" id="choiLai">Chơi lại</button><button class="linkbtn" id="veBai">← Về bài học</button></div>`;
-  SanKhau.end('e:' + g.luot, ty * 100); $('#view').appendChild(SanKhau.el(g.hero, g.pet, (ME.ten || '').trim().split(/\s+/).pop()));
+  <div class="row"><button class="btn btn-primary" id="choiLai">Chơi lại</button><button class="btn btn-ghost" id="xem">Xem lại các câu ↓</button><button class="linkbtn" id="veBai">← Về bài học</button></div>
+  ${gXemLai(g)}`;
+  $('#xem').onclick = gXuong;
+  SanKhau.end('e:' + g.luot, ty * 100); $('#view').appendChild(SanKhau.el(g.hero, g.pet, (ME.ten || '').trim().split(/\s+/).pop())); gAnKhiXemLai();
   const b = KHO.theo[g.bo];
   $('#choiLai').onclick = () => batDauTap(b, g.pool, g.cau.length);
   $('#veBai').onclick = () => { GM = null; boChon = g.bo; view = 'bo'; ve(); scrollTo(0, 0); };
@@ -182,9 +211,10 @@ function veKetQuaGame() {
     <span class="kick">Điểm game</span><b class="diem2 num">${so(r.diem_game)}</b><p>${r.ky_luc_moi ? '🏆 Phá kỷ lục! (kỷ lục cũ ' + so(r.ky_luc_cu) + ')' : r.ky_luc_cu ? 'Kỷ lục của em ở bài này: ' + so(Math.max(r.ky_luc_cu, r.diem_game)) : 'Lần đầu em chơi bài này.'}</p>
     <p>Cấp ${r.cap} · ${so(r.xp)} XP</p></div>
   ${moi.length ? `<div class="banner ok" style="width:100%"><b>Thành tựu mới!</b>${moi.map(d => `${d.icon} ${esc(d.ten)} (+${d.xp} XP)`).join(' · ')}</div>` : ''}
-  <div class="row"><button class="btn btn-primary" id="xem">Xem đáp án</button><button class="btn btn-ghost" id="hoso">Xem hồ sơ</button><button class="linkbtn" id="veDs">← Danh sách bài</button></div>`;
-  SanKhau.end('e:' + g.luot, ty * 100); $('#view').appendChild(SanKhau.el(g.hero, g.pet, (ME.ten || '').trim().split(/\s+/).pop()));
-  $('#xem').onclick = () => { const id = g.luot; GM = null; xemLuot(id); };
+  <div class="row"><button class="btn btn-primary" id="xem">Xem lại các câu ↓</button><button class="btn btn-ghost" id="hoso">Xem hồ sơ</button><button class="linkbtn" id="veDs">← Danh sách bài</button></div>
+  ${gXemLai(g)}`;
+  SanKhau.end('e:' + g.luot, ty * 100); $('#view').appendChild(SanKhau.el(g.hero, g.pet, (ME.ten || '').trim().split(/\s+/).pop())); gAnKhiXemLai();
+  $('#xem').onclick = gXuong;
   $('#hoso').onclick = () => { GM = null; chuyen('hs'); };
   $('#veDs').onclick = () => { GM = null; chuyen('home'); };
 }
