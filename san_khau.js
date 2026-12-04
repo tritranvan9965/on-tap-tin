@@ -16,7 +16,6 @@ const SanKhau = (() => {
   const KHOA = 'sankhau:bat';
   const dangBat = () => { try { return localStorage.getItem(KHOA) !== '0'; } catch (e) { return true; } };
   const bat = v => { try { localStorage.setItem(KHOA, v ? '1' : '0'); } catch (e) {} document.body.classList.toggle('has-stage', !!v && !!$('#gstage')); };
-  const giam = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pick = a => a[Math.random() * a.length | 0];
   const sline = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w || 2.8}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const THAY_IMG = Object.fromEntries(['idle', 'raise', 'swing', 'cheer', 'comfort'].map(p => [p, `img/thay_${p}.webp`]));
@@ -159,9 +158,9 @@ const SanKhau = (() => {
     ST.badRun++; ST.okRun = 0;
     ['tro', 'thay'].forEach(w => { ST.bub[w] = null; const n = $('#bub-' + w); if (n) n.hidden = true; });
     pose('thay', 'raise'); pose('tro', 'worry');
-    const t = $('#ch-thay'), r = $('#ch-tro'), reduce = giam();
+    const t = $('#ch-thay'), r = $('#ch-tro');
     let run = 0, hold = 450, back = 0;
-    if (t && r && !reduce) {       // Thầy chạy tới đầu Trò -> vụt -> chạy về (Web Animations, thời gian theo quãng đường)
+    if (t && r) {       // chạy cả khi máy bật "giảm chuyển động" (Windows tắt Animation effects): GV muốn Thầy luôn chạy sang       // Thầy chạy tới đầu Trò -> vụt -> chạy về (Web Animations, thời gian theo quãng đường)
       const ts = t.querySelector('.g-svg').getBoundingClientRect(), rs = r.querySelector('.g-svg').getBoundingClientRect();
       const dx = Math.round((rs.left + 0.42 * rs.width) - (ts.left + ts.width * 156 / 120));
       run = Math.min(1100, Math.max(500, Math.abs(dx) * 0.9)); back = Math.round(run * 0.8);

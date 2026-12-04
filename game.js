@@ -11,6 +11,21 @@ function gTinh(g, q, r, m, chuoi) {   // trả về [điểm, đúng hết?]; ch
   return [Math.round(500 * p), false];
 }
 
+const gDaLam = (g, c) => g.tl[c.id] !== undefined;
+function gCauTiep(g) {   // bài giao: lần lượt; luyện tập: câu chưa làm kế tiếp (vòng lại từ đầu), hết thì kết thúc
+  if (!g.tap) return g.i + 1;
+  const n = g.cau.length;
+  for (let k = 1; k <= n; k++) { const j = (g.i + k) % n; if (!gDaLam(g, g.cau[j])) return j; }
+  return n;
+}
+function gDanhSach(g) {   // ô số các câu: xanh đúng, đỏ sai, viền đậm câu đang làm; luyện tập thì bấm sang câu chưa làm được
+  return g.cau.map((c, j) => {
+    const lam = gDaLam(g, c), r = g.tl[c.id], s = !lam ? '' : r != null && r !== -1 && CHAM.chamCau(c.q, r) === 1 ? 'ok' : 'bad';
+    const bam = g.tap && !lam && j !== g.i;
+    return `<button type="button" class="lt-dot ${s} ${j === g.i ? 'cur' : ''}" ${bam ? `data-gi="${j}"` : 'tabindex="-1"'} aria-label="Câu ${j + 1}${s === 'ok' ? ', đúng' : s === 'bad' ? ', sai' : ', chưa làm'}">${j + 1}</button>`;
+  }).join('') + `<div class="lt-ct"><span><i class="lt-dot ok"></i> Đúng</span><span><i class="lt-dot bad"></i> Sai</span><span><i class="lt-dot"></i> Chưa làm</span></div>`;
+}
+
 VIEW.game = function veGame() {
   if (GM && GM.pha === 'choi') return veCauGame();
   if (GM && GM.pha === 'xong') return veKetQuaGame();
@@ -63,7 +78,9 @@ function veCauGame() {
   const thuTu = q.o.some(s => /tất cả|cả 3|cả ba/i.test(s)) ? q.o.map((_, i) => i) : Chung.xaoCoHat(q.o.map((_, i) => i), g.luot + ':' + c.id);
   const chon = new Set(), dsv = {}; let t0 = Date.now(), xong = false;
   $('#thanh').innerHTML = '';
+  const cd = g.tap && (KHO.theo[g.bo]?.chude || []).find(x => x.g === q.g && x.y && x.y.length);
   $('#view').innerHTML = `
+  <div class="lt-strip g-ds" aria-label="Danh sách câu hỏi">${gDanhSach(g)}</div>
   <div class="g-top"><span class="pill">Câu ${g.i + 1}/${g.cau.length}</span><span class="g-diem num" id="gDiem">${so(g.diem)}</span><span class="pill warn" id="gChuoi">${g.chuoi > 1 ? '🔥 chuỗi ' + g.chuoi : 'Chuỗi 0'}</span></div>
   ${khong ? '<div class="g-clock g-khong"><span>Không giới hạn thời gian</span></div>' : `<div class="g-clock" role="timer" aria-label="Thời gian còn lại"><i id="gBar"></i><span class="num" id="gGiay">${giay}</span></div>`}
   <article class="card stack cau"><p class="hoi">${esc(q.q)}</p>${q.img ? `<img class="anh" src="${q.img}" alt="Hình của câu hỏi">` : ''}
@@ -71,7 +88,12 @@ function veCauGame() {
     ${multi ? '<span class="muted">Chọn tất cả đáp án đúng rồi bấm "Chốt".</span>' : ''}${tf ? '<span class="muted">Chọn Đúng hoặc Sai cho từng ý rồi bấm "Chốt". Phải đúng hết các ý mới được tính là đúng.</span>' : ''}
     ${tf ? `<div id="gTf">${q.o.map((t, k) => `<div class="yds"><span>${'abcd'[k]}) ${esc(t)}</span><span class="row"><button type="button" class="opt ds" data-tf="${k}" data-d="1" aria-pressed="false">Đúng</button><button type="button" class="opt ds" data-tf="${k}" data-d="0" aria-pressed="false">Sai</button></span></div>`).join('')}</div>` : ''}
     <div class="opts" id="gOpts" ${tf ? 'hidden' : ''}>${thuTu.map((k, j) => `<button type="button" class="opt ${multi ? 'multi' : ''}" data-k="${k}"><span class="mark"></span><span>${'ABCD'[j]}. ${q.oimg ? `<img class="anh-chon" src="${q.oimg[k]}" alt="">` : esc(q.o[k])}</span></button>`).join('')}</div>
-    ${multi || tf ? '<button class="btn btn-primary" id="gChot">Chốt đáp án</button>' : ''}</article>`;
+    ${multi || tf ? '<button class="btn btn-primary" id="gChot">Chốt đáp án</button>' : ''}</article>
+  ${cd ? `<details class="card kt lt-kien" id="gKien" ${g.moKien ? 'open' : ''}><summary>📖 Xem kiến thức: ${esc(cd.ten)}</summary><ul>${cd.y.map(y => `<li>${esc(y)}</li>`).join('')}</ul></details>` : ''}`;
+  $('#gKien')?.addEventListener('toggle', e => { g.moKien = e.target.open; });
+  document.querySelectorAll('.g-ds [data-gi]').forEach(b => b.onclick = () => {   // luyện tập: nhảy sang câu chưa làm (câu đang làm bỏ dở, quay lại sau)
+    const j = +b.dataset.gi; if (xong || j === g.i) return; clearInterval(gTimer); g.i = j; veCauGame(); scrollTo(0, 0);
+  });
   SanKhau.set('g:' + g.luot + ':' + g.i, q, 'q'); $('#view').appendChild(SanKhau.el(g.hero, g.pet, (ME.ten || '').trim().split(/\s+/).pop()));
   const ms = () => Date.now() - t0;
   const hero = () => {};
@@ -86,7 +108,8 @@ function veCauGame() {
       b.disabled = true; b.classList.add('locked'); b.classList.toggle('good', on && d); b.classList.toggle('bad', on && !d); b.classList.toggle('missed', !on && d); });
     $('#gChot')?.setAttribute('disabled', ''); $('#gDiem').textContent = so(g.diem); $('#gChuoi').textContent = g.chuoi > 1 ? '🔥 chuỗi ' + g.chuoi : 'Chuỗi 0';
     SanKhau.react({ ok: dung, streak: g.chuoi, fast: dung && !khong && m < giay * 1000 / 3, timeout: r == null, late: false, lost: dung ? 0 : prevChuoi });
-    setTimeout(() => { g.i++; veCauGame(); }, dung ? 1300 : 3200);
+    const iNay = g.i;
+    setTimeout(() => { if (GM !== g || g.i !== iNay || view !== 'game') return; g.i = gCauTiep(g); veCauGame(); }, dung ? 1300 : 3200);
   };
   document.querySelectorAll('#gOpts .opt').forEach(b => b.onclick = () => {
     if (xong) return; const k = +b.dataset.k;
