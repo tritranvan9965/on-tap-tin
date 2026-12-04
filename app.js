@@ -15,6 +15,9 @@ function phienGV(chep) {
     else if (localStorage.getItem(k + 'token') === t) { localStorage.removeItem(k + 'token'); localStorage.removeItem(k + 'nguoi'); }
   } catch (e) {}
 }
+/* Bảng vàng, số liệu trang chủ: máy chủ chỉ tính lại 30 phút một lần, nên trên máy cũng giữ 5 phút, khỏi gọi lại mỗi lần về trang chủ */
+const NHO = {};
+const goiNho = (duong, giay = 300) => { const m = NHO[duong]; if (m && Date.now() - m.luc < giay * 1000) return m.p; const p = goi(duong); NHO[duong] = { p, luc: Date.now() }; p.catch(() => delete NHO[duong]); return p; };
 const cau = id => KHO.cau(lam.bo, id);
 const daLam = (q, r) => q.t === 'mc' ? r != null : q.t === 'multi' ? !!r?.length : !!r && q.o.every((_, i) => r[i] != null);
 const hanText = h => h ? gio(h) : 'không có hạn';
@@ -28,7 +31,7 @@ async function khoiDong() {
   $('#menuBtn').hidden = false;
   ve();
 }
-function chuyen(v) { if (typeof gTimer !== 'undefined') { clearInterval(gTimer); if (GM && GM.pha === 'choi') GM = null; } view = v; lam = null; ve(); scrollTo(0, 0); }
+function chuyen(v) { if (typeof gTimer !== 'undefined') { clearInterval(gTimer); if (GM && GM.pha === 'choi') { guiCho(GM, true); GM = null; } } view = v; lam = null; ve(); scrollTo(0, 0); }
 function veNav() {   // menu thay đổi theo trạng thái đăng nhập
   const ml = ME ? [['home', 'Trang chủ'], ['hoc', 'Bài học'], ['hs', 'Hồ sơ'], ['bv', 'Bảng vàng']] : [['home', 'Trang chủ'], ['hoc', 'Bài học']];
   const nav = $('#nav'); nav.hidden = ME && ME.doi_mk;
@@ -54,15 +57,26 @@ function veAva() {
 }
 function ve() {
   if (!ME && !CONG_KHAI.includes(view)) view = 'home';
+  if (view !== 'dn') ve.gvDn = false;   // rời màn đăng nhập thì lần sau lại thấy màn chọn tên
   document.body.classList.remove('has-stage'); veNav(); $('#thanh').innerHTML = '';
   const vao = n => { if (n.vai === 'gv') { GV = n; ME = null; } else { GV = null; ME = n; } view = 'home'; ve(); };
   if (!ME && view === 'dn' && VAO_NHANH && !ve.gvDn) {
     Chung.veChonTen($('#view'), { kick: 'Năm học 2026–2027', tieuDe: 'Vào làm bài' }, vao);
-    $('#view').insertAdjacentHTML('beforeend', '<p class="muted">Thầy/cô: <a href="#" id="gvDn">đăng nhập tài khoản giáo viên</a></p>');
-    $('#gvDn').onclick = e => { e.preventDefault(); ve.gvDn = true; ve(); };
+    // Thầy/cô: chọn ô của mình rồi đăng nhập bằng mật khẩu như bình thường (HS vẫn vào nhanh không cần mật khẩu)
+    $('#view').insertAdjacentHTML('beforeend', `<div class="card stack" style="width:100%"><span class="kick">Thầy/cô</span>
+      <div class="row" style="flex-wrap:wrap;gap:8px"><button type="button" class="btn btn-ghost" data-gv="gv">👩‍🏫 Giáo viên</button><button type="button" class="btn btn-ghost" data-gv="qtv">🛡️ Quản trị viên</button></div>
+      <p class="muted" style="margin:0">Cần mật khẩu để vào.</p></div>`);
+    $('#view').querySelectorAll('[data-gv]').forEach(b => b.onclick = () => { ve.gvDn = b.dataset.gv; ve(); scrollTo(0, 0); });
     return;
   }
-  if (!ME && view === 'dn' && ve.gvDn) { ve.gvDn = false; return Chung.veDangNhap($('#view'), { kick: 'Giáo viên', tieuDe: 'Đăng nhập giáo viên', vai: 'gv', nhanTk: 'Tên đăng nhập giáo viên' }, vao); }
+  if (!ME && view === 'dn' && ve.gvDn) {
+    const qtv = ve.gvDn === 'qtv';
+    Chung.veDangNhap($('#view'), qtv ? { kick: 'Quản trị viên', tieuDe: 'Đăng nhập quản trị viên', vai: 'gv', qtv: true, nhanTk: 'Tên đăng nhập quản trị viên' }
+      : { kick: 'Giáo viên', tieuDe: 'Đăng nhập giáo viên', vai: 'gv', nhanTk: 'Tên đăng nhập giáo viên', tk: 'giaovien' }, n => { ve.gvDn = false; vao(n); });
+    $('#view').insertAdjacentHTML('beforeend', '<p class="muted"><a href="#" id="veChon">← Quay lại chọn tên học sinh</a></p>');
+    $('#veChon').onclick = e => { e.preventDefault(); ve.gvDn = false; ve(); };
+    return;
+  }
   if (!ME && view === 'dn') return Chung.veDangNhap($('#view'), { kick: 'Năm học 2026–2027', tieuDe: 'Đăng nhập',
     mota: 'Đăng nhập để làm các bài thầy/cô đã giao.', nhanTk: 'Tên đăng nhập (tài khoản OLM)',
     goiY: 'Lần đầu: mật khẩu là ngày sinh viết liền, dạng ddmmyyyy (ví dụ 05022013).' }, vao);

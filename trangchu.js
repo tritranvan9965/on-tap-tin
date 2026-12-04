@@ -92,7 +92,7 @@ async function veCongKhai() {
   $('#dnNut').onclick = () => { view = 'dn'; ve(); scrollTo(0, 0); };
   $('#xemHoc').onclick = e => { e.preventDefault(); document.getElementById('bai-hoc').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
   khungBo(); hieuUng($('#view'));
-  goi('cong-khai').then(k => {   // số liệu tổng hợp, không có dữ liệu cá nhân
+  goiNho('cong-khai').then(k => {   // số liệu tổng hợp, không có dữ liệu cá nhân
     const e = $('#soKhai'); if (!e || !k) return;
     const o = [['👩‍🎓', 'c-blue', 'Học sinh đã tham gia', k.hs_da_dung], ['🎯', 'c-pink', 'Lượt làm bài', k.luot], ['💡', 'c-gold', 'Câu hỏi đã trả lời', k.cau]];
     e.innerHTML = o.map(([i, m, t, n]) => `<div class="stat"><span class="stat-i" style="--sc:var(--${m})" aria-hidden="true">${i}</span><b class="num" data-dem="${n}">${so(n)}</b><span class="muted">${t}</span></div>`).join('')
@@ -104,7 +104,7 @@ async function veCongKhai() {
 /* ---------- đã đăng nhập ---------- */
 async function veTrangChuHS() {
   $('#view').innerHTML = `<div class="stack" style="gap:4px"><span class="kick">${TEN_KHOI[ME.khoi]} · ${esc(ME.lop)}</span><h1>Chào ${esc(hoTen(ME.ten))}</h1></div><p class="muted">Đang tải…</p>`;
-  const [rb, rh, rv] = await Promise.allSettled([goi('bai-giao'), HOSO ? Promise.resolve(HOSO) : goi('ho-so'), goi('bang-vang')])   // hồ sơ đã có trong máy thì khỏi gọi lại (HOSO bị xoá sau mỗi lần nộp bài / đổi nhân vật);
+  const [rb, rh, rv] = await Promise.allSettled([goi('bai-giao'), HOSO ? Promise.resolve(HOSO) : goi('ho-so'), goiNho('bang-vang')])   // hồ sơ đã có trong máy thì khỏi gọi lại (HOSO bị xoá sau mỗi lần nộp bài / đổi nhân vật);
   if (rb.status === 'rejected') { if (rb.reason.het) return ve(); $('#view').innerHTML += `<div class="banner no" style="width:100%"><b>Chưa tải được</b>${esc(rb.reason.message)}</div><button class="btn btn-ghost" id="thuLai">Thử lại</button>`; $('#thuLai').onclick = veTrangChuHS; return; }
   bai = rb.value.bai; const h = rh.status === 'fulfilled' ? (HOSO = rh.value) : null, bv = rv.status === 'fulfilled' ? rv.value : null;
   const hanSo = b => b.han || Infinity;

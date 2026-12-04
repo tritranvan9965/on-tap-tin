@@ -16,14 +16,14 @@ const Chung = (() => {
   }
   let token = doc('token', null), nguoi = doc('nguoi', null);
 
-  async function goi(duong, body) {
+  async function goi(duong, body, tuyChon) {   // tuyChon.keepalive: vẫn gửi khi trang đang đóng
     if (!API || /DAN-/.test(API)) throw new Error('Web chưa được nối với máy chủ (xem cauhinh.js).');
     let r;
     try {
       r = await fetch(API.replace(/\/$/, '') + '/api/' + duong, {
         method: body === undefined ? 'GET' : 'POST',
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
-        body: body === undefined ? undefined : JSON.stringify(body)
+        body: body === undefined ? undefined : JSON.stringify(body), keepalive: !!tuyChon?.keepalive
       });
     } catch (e) { throw Object.assign(new Error('Không kết nối được máy chủ. Em kiểm tra mạng rồi thử lại.'), { mang: true }); }
     let j = {}; try { j = await r.json(); } catch (e) {}
@@ -44,12 +44,12 @@ const Chung = (() => {
   }
   const dangNhap = async (tk, mk) => { const r = await goi('dang-nhap', { tk, mk }); datNguoi(r.token, r.nguoi); return r.nguoi; };
 
-  /* Màn đăng nhập. caiDat: {tieuDe, mota, nhanTk, vai} → gọi khi(nguoi) lúc đăng nhập xong */
+  /* Màn đăng nhập. caiDat: {tieuDe, mota, nhanTk, vai, qtv (chỉ nhận quản trị viên), tk (tên đăng nhập điền sẵn)} → gọi khi(nguoi) lúc đăng nhập xong */
   function veDangNhap(goc, caiDat, khi) {
     goc.innerHTML = `
     <div class="stack"><span class="kick">${esc(caiDat.kick || '')}</span><h1>${esc(caiDat.tieuDe)}</h1><p class="lede">${esc(caiDat.mota || '')}</p></div>
     <form class="card" id="fDn" style="width:100%" autocomplete="on">
-      <div class="field"><label for="dnTk">${esc(caiDat.nhanTk || 'Tên đăng nhập')}</label><input id="dnTk" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(doc('tkCuoi', ''))}"></div>
+      <div class="field"><label for="dnTk">${esc(caiDat.nhanTk || 'Tên đăng nhập')}</label><input id="dnTk" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(caiDat.tk ?? doc('tkCuoi', ''))}"></div>
       <div class="field"><label for="dnMk">Mật khẩu</label><input id="dnMk" name="password" type="password" autocomplete="current-password"></div>
       <p class="muted" style="margin:0 0 12px">${esc(caiDat.goiY || '')}</p>
       <button class="btn btn-primary" type="submit" id="dnNut">Đăng nhập</button>
@@ -59,7 +59,7 @@ const Chung = (() => {
       e.preventDefault(); const tk = $('#dnTk').value.trim(), mk = $('#dnMk').value;
       if (!tk || !mk) return toast('Em nhập đủ tên đăng nhập và mật khẩu nhé.');
       $('#dnNut').disabled = true; $('#dnNut').textContent = 'Đang vào…';
-      try { const n = await dangNhap(tk, mk); luu('tkCuoi', tk); if (caiDat.vai && n.vai !== caiDat.vai) { dangXuat(); throw new Error('Tài khoản này không dùng được trang này.'); } khi(n); }
+      try { const n = await dangNhap(tk, mk); luu('tkCuoi', tk); if (caiDat.vai && n.vai !== caiDat.vai) { dangXuat(); throw new Error('Tài khoản này không dùng được trang này.'); } if (caiDat.qtv && !n.qtv) { dangXuat(); throw new Error('Tài khoản này không phải quản trị viên.'); } khi(n); }
       catch (er) { toast(er.message); $('#dnNut').disabled = false; $('#dnNut').textContent = 'Đăng nhập'; }
     };
     ($('#dnTk').value ? $('#dnMk') : $('#dnTk')).focus();

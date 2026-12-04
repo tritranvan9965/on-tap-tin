@@ -63,13 +63,24 @@ async function batDauChoi(id, nut) {
     view = 'game'; ve(); scrollTo(0, 0);
   } catch (e) { toast(e.message); if (nut) nut.disabled = false; if (e.het) ve(); }
 }
-async function guiCau(g, id, r, m) {   // gửi từng câu lên máy chủ ngay (lỗi mạng: giữ lại, gửi cùng lần nộp)
+/* Gửi câu trả lời lên máy chủ gộp 5 câu một lần (mỗi lần gửi tốn 1 lượt ghi D1, cả khối làm bài thì vượt hạn mức nếu gửi từng câu).
+   Câu chưa gửi: gửi nốt khi nộp, khi về trang khác trong web, khi đóng / tải lại trang hay chuyển ứng dụng (keepalive), để không làm lại được câu đã xem đáp án.
+   Lỗi mạng: giữ lại, gửi lần sau hoặc cùng lần nộp. */
+const GUI_GOP = 5;
+function guiCau(g, id, r, m) {
   g.tl[id] = r ?? -1; g.ms[id] = m;
   if (g.tap) return;   // luyện tập kiểu game: không gửi máy chủ
   g.cho.push(id);
-  try { const ds = [...g.cho]; await goi(`luot/${g.luot}/luu`, { tl: Object.fromEntries(ds.map(i => [i, g.tl[i]])), ms: Object.fromEntries(ds.map(i => [i, g.ms[i]])) }); g.cho = g.cho.filter(i => !ds.includes(i)); }
-  catch (e) { if (e.het) ve(); }
+  if (g.cho.length >= GUI_GOP) guiCho(g);
 }
+function guiCho(g, roi) {
+  if (!g || g.tap || g.pha !== 'choi' || !g.cho.length || (g.dangGui && !roi)) return;
+  const ds = [...g.cho]; if (!roi) g.dangGui = true;
+  goi(`luot/${g.luot}/luu`, { tl: Object.fromEntries(ds.map(i => [i, g.tl[i]])), ms: Object.fromEntries(ds.map(i => [i, g.ms[i]])) }, roi ? { keepalive: true } : undefined)
+    .then(() => { g.cho = g.cho.filter(i => !ds.includes(i)); }).catch(e => { if (e.het && !roi) ve(); }).finally(() => { if (!roi) g.dangGui = false; });
+}
+addEventListener('pagehide', () => guiCho(GM, true));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guiCho(GM, true); });
 
 function veCauGame() {
   clearInterval(gTimer);
