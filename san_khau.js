@@ -5,7 +5,7 @@
 
    Cách dùng trong màn làm bài:
      SanKhau.set(khoá, câu, 'q')            // đầu mỗi câu (khoá khác lần trước thì mới đặt lại cảnh)
-     wrap.appendChild(SanKhau.el(hero, pet, ten))   // dựng sân khấu vào trang
+     wrap.appendChild(SanKhau.el(hero, pet, ten))   // dựng sân khấu vào trang (ten = tên gọi trong lời thoại; nhãn dưới Trò lấy ME.ten)
      SanKhau.tick(true)                      // gọi mỗi ~100ms khi đang chờ trả lời (Thầy nói lung tung, nhắc bài)
      SanKhau.hurry()                         // còn <= 5 giây
      SanKhau.react({ ok, streak, fast, timeout, late, lost })   // sau khi chốt câu
@@ -95,7 +95,9 @@ const SanKhau = (() => {
     const now = Date.now(), root = document.createElement('div'); root.className = 'g-stage'; root.id = 'gstage';
     const dust = document.createElement('span'); dust.className = 'g-dust'; dust.setAttribute('aria-hidden', 'true'); dust.textContent = '💨';
     root.appendChild(nodeEl('thay', thaySVG(ST.thay), 'Thầy', dust));
-    root.appendChild(nodeEl('tro', heroSVG(ST.hero, ST.tro), (typeof HEROES !== 'undefined' && HEROES[ST.hero]) || 'Trò'));
+    const tenHS = (typeof ME !== 'undefined' && ME && (ME.ten || '').trim()) || ST.ten;     // nhãn dưới nhân vật = tên học sinh (không phải tên nhân vật)
+    const tro = nodeEl('tro', heroSVG(ST.hero, ST.tro), tenHS || (typeof HEROES !== 'undefined' && HEROES[ST.hero]) || 'Trò');
+    if (tenHS) tro.querySelector('.g-chn').title = tenHS; root.appendChild(tro);
     if (ST.pet && typeof PETS !== 'undefined' && PETS[ST.pet]) {
       const p = document.createElement('div'); const pp = petPoseOf(ST.tro);
       p.className = 'g-ch ch-pet p-' + pp; p.id = 'ch-pet';

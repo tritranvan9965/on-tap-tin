@@ -139,3 +139,82 @@ body.has-stage main.wrap{padding-bottom:200px}
 @keyframes gPetBub{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}12%{opacity:1;transform:translate(-50%,0) scale(1.05)}20%,85%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-6px) scale(.95)}}
 @media (prefers-reduced-motion:reduce){ .g-pet-bub.in{animation:none!important;opacity:1;transform:translate(-50%,0)} }
 @keyframes gpop{from{transform:scale(.6);opacity:0}}
+
+/* Voi Ma Mút: động tác riêng (bấm vào thú cưng) — giơ vòi rống, người nhún */
+.sp-voi svg{animation:spBark .5s ease-in-out 4}
+.sp-voi svg .sp-tail{animation:spTrump .5s ease-in-out 4}
+.sp-voi svg .sp-wave{animation:spWave .5s ease-in-out 4;opacity:0}
+@keyframes spTrump{0%,100%{transform:rotate(0)}40%{transform:rotate(-14deg) translateY(-1px)}}
+
+/* ===== Màn làm bài (.g-stage-cau, đặt ngay SAU khung câu hỏi .cau — game.js veCauGame), GV chốt 05/12/2026:
+   Thầy đứng sát cạnh trái khung câu hỏi, Trò (+ thú cưng) sát cạnh phải; không che đáp án.
+   - Màn rộng (>= 1270px, hai bên khung còn đủ chỗ): đứng NGOÀI khung, chân ngang đáy khung; khung dài hơn màn hình thì dính đáy màn hình (sticky).
+   - Màn hẹp (máy tính bảng, điện thoại, cửa sổ thu nhỏ): một dải ngay TRÊN khung câu hỏi (order), Thầy ở góc trái, Trò ở góc phải, lời thoại ở giữa.
+   - Màn kết quả (stage không có .g-stage-cau, nằm cuối #view): luôn là dải nằm trong luồng ở cuối trang, không cố định ở góc nên không đè nút / ô kết quả. ===== */
+#view > .g-stage{position:relative;left:auto;right:auto;bottom:auto;width:auto;align-self:stretch;transform:none;margin:0;z-index:5;height:150px;flex:none}
+#view > .g-stage .g-ch{width:96px}
+#view > .g-stage .g-ch .g-svg{width:92px;height:96px}
+#view > .g-stage .ch-thay{left:0;right:auto}
+#view > .g-stage .ch-tro{right:0;left:auto}
+#view > .g-stage .ch-pet{width:66px;right:94px;left:auto}
+#view > .g-stage .ch-pet .g-svg{width:62px;height:58px}
+#view > .g-stage .ch-tro .g-chn{max-width:150px;align-self:flex-end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}   /* tên HS dài lấn sang trái, chỗ nhãn thú cưng */
+#view > .g-stage .ch-pet .g-chn{visibility:hidden}
+#view > .g-stage .g-bub{top:auto;bottom:auto;min-width:0;width:max-content;max-width:calc(100% - 210px)}
+#view > .g-stage .g-bub.b-thay{left:100px;right:auto;top:6px;bottom:auto}
+#view > .g-stage .g-bub.b-tro{right:100px;left:auto;bottom:40px;top:auto}
+#view > .g-stage:has(.ch-pet) .g-bub.b-tro{right:164px;max-width:calc(100% - 270px)}
+#view > .g-stage .g-bub.b-thay::before{left:-9px;right:auto;top:10px;bottom:auto;border:8px solid transparent;border-right-color:#b5cefb;border-left:0}
+#view > .g-stage .g-bub.b-tro::before{right:-9px;left:auto;bottom:10px;top:auto;border:8px solid transparent;border-left-color:#d9d5fb;border-right:0}
+#view > .g-stage .g-bonk{right:14px;left:auto;bottom:88px;top:auto}
+#view > .g-stage .g-stars-dizzy{right:24px;left:auto;bottom:76px;top:auto}
+#view:has(> .g-stage-cau) > .cau{order:1}
+#view:has(> .g-stage-cau) > .g-stage-cau ~ *{order:2}
+#view > .g-stage-cau{order:0;margin-bottom:-6px}
+body.has-stage main.wrap:has(#view > .g-stage){padding-bottom:32px}
+/* màn kết quả: dải nhân vật đứng ngay dưới ô kết quả (thay vì tận cuối trang sau phần xem lại câu) */
+#view:has(> .ketqua) > .ketqua ~ *:not(.g-stage){order:2}
+#view > .ketqua ~ .g-stage{order:1}
+@media (max-width:520px){
+  #view > .g-stage{height:126px}
+  #view > .g-stage .g-ch{width:74px}
+  #view > .g-stage .g-ch .g-svg{width:70px;height:74px}
+  #view > .g-stage .ch-thay{left:0} #view > .g-stage .ch-tro{right:0}
+  #view > .g-stage .ch-tro .g-chn{max-width:128px;align-self:flex-end}
+  #view > .g-stage .ch-pet{width:56px;right:70px}
+  #view > .g-stage .ch-pet .g-svg{width:52px;height:50px}
+  #view > .g-stage .g-bub{font-size:.75rem;padding:5px 8px;max-width:calc(100% - 156px)}
+  #view > .g-stage .g-bub.b-thay{left:78px;top:0;bottom:auto}
+  #view > .g-stage .g-bub.b-tro{right:78px;bottom:30px;top:auto}
+  #view > .g-stage:has(.ch-pet) .g-bub.b-tro{right:128px;max-width:calc(100% - 210px)}
+  #view > .g-stage .g-bonk{right:6px;bottom:66px;font-size:1.4rem}
+  #view > .g-stage .g-stars-dizzy{right:14px;bottom:56px;font-size:.8rem}
+}
+@media (min-width:1270px){
+  #view:has(> .g-stage-cau) > .cau,#view:has(> .g-stage-cau) > .g-stage-cau ~ *,#view > .g-stage-cau{order:0}
+  #view > .g-stage.g-stage-cau{position:sticky;bottom:12px;height:250px;margin:-266px 0 0;z-index:40}
+  #view > .g-stage.g-stage-cau .ch-thay{left:auto;right:calc(100% + 6px)}
+  #view > .g-stage.g-stage-cau .ch-tro{right:auto;left:calc(100% + 6px)}
+  #view > .g-stage.g-stage-cau .ch-pet{right:auto;left:calc(100% + 94px)}
+  #view > .g-stage.g-stage-cau .ch-tro .g-chn{align-self:flex-start}   /* đứng ngoài bên phải khung: tên dài lấn sang phải (chỗ thú cưng) */
+  #view > .g-stage.g-stage-cau .g-bub,#view > .g-stage.g-stage-cau:has(.ch-pet) .g-bub.b-tro{max-width:150px}
+  #view > .g-stage.g-stage-cau .g-bub.b-thay{left:auto;right:calc(100% + 6px);top:auto;bottom:124px}
+  #view > .g-stage.g-stage-cau .g-bub.b-tro,#view > .g-stage.g-stage-cau:has(.ch-pet) .g-bub.b-tro{right:auto;left:calc(100% + 6px);top:auto;bottom:124px}
+  #view > .g-stage.g-stage-cau .g-bub.b-thay::before{left:auto;right:30px;top:auto;bottom:-9px;border:8px solid transparent;border-top-color:#b5cefb;border-bottom:0}
+  #view > .g-stage.g-stage-cau .g-bub.b-tro::before{right:auto;left:30px;top:auto;bottom:-9px;border:8px solid transparent;border-top-color:#d9d5fb;border-bottom:0}
+  #view > .g-stage.g-stage-cau .g-bonk{right:auto;left:calc(100% + 16px);bottom:106px}
+  #view > .g-stage.g-stage-cau .g-stars-dizzy{right:auto;left:calc(100% + 30px);bottom:92px}
+}
+@media (min-width:1440px){
+  #view > .g-stage.g-stage-cau .g-ch{width:112px}
+  #view > .g-stage.g-stage-cau .g-ch .g-svg{width:108px;height:112px}
+  #view > .g-stage.g-stage-cau .ch-pet{width:76px;left:calc(100% + 116px)}
+  #view > .g-stage.g-stage-cau .ch-pet .g-svg{width:72px;height:68px}
+  #view > .g-stage.g-stage-cau .ch-tro .g-chn{max-width:112px;align-self:center}
+  #view > .g-stage.g-stage-cau .ch-pet .g-chn{visibility:visible}
+  #view > .g-stage.g-stage-cau .g-bub,#view > .g-stage.g-stage-cau:has(.ch-pet) .g-bub.b-tro{max-width:170px}
+  #view > .g-stage.g-stage-cau .g-bub.b-thay,#view > .g-stage.g-stage-cau .g-bub.b-tro,#view > .g-stage.g-stage-cau:has(.ch-pet) .g-bub.b-tro{bottom:140px}
+  #view > .g-stage.g-stage-cau .g-bonk{bottom:120px} #view > .g-stage.g-stage-cau .g-stars-dizzy{bottom:106px}
+}
+/* rieng.css có .g-bub{opacity:0} (bong bóng cũ của .g-sk): lời thoại dựng sẵn trong SanKhau.el() (gợi ý đầu câu, lời ở màn kết quả) bị ẩn — hiện lại trên sân khấu */
+.g-stage .g-bub{opacity:1}

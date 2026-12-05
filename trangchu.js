@@ -33,14 +33,26 @@ function hieuUng(goc) {
   els.forEach((e, i) => { if (e.getBoundingClientRect().top < innerHeight) e.classList.add('in'); else { e.style.transitionDelay = (i % 3) * 0.09 + 's'; io.observe(e); } });
 }
 
-/* danh sách bộ câu hỏi theo khối / kỳ (từ kho học liệu), mỗi khối một màu */
-function dsBoHtml() {
+/* bài thầy/cô giao (trang Bài học, tab khối của chính HS): chưa làm (theo hạn) trước, rồi các bài còn lại */
+function giaoHtml() {
+  if (!ME || hocKhoi !== ME.khoi) return '';
+  if (!bai) return '<p class="muted">Đang tải bài được giao…</p>';
+  const chua = b => b.trang_thai === 'mo' && (b.dang_lam || (b.co_the_lam && !b.da_nop));
+  const ds = [...bai].sort((a, b) => (chua(b) ? 1 : 0) - (chua(a) ? 1 : 0) || (b.dang_lam ? 1 : 0) - (a.dang_lam ? 1 : 0) || (a.han || Infinity) - (b.han || Infinity));
+  return `${tieuMuc('📌', 'c-gold', 'Bài được giao · lớp ' + esc(ME.lop), bai.filter(chua).length)}
+  ${ds.length ? `<div class="grid" style="width:100%">${ds.map(theBai).join('')}</div>` : '<div class="banner" style="width:100%"><b>Chưa có bài nào được giao</b>Khi thầy/cô giao bài, bài sẽ hiện ở đây.</div>'}
+  ${tieuMuc('📚', 'c-green', 'Bài học')}`;
+}
+
+/* danh sách bộ câu hỏi theo khối / kỳ (từ kho học liệu), mỗi khối một màu; coGiao: chèn bài được giao (trang Bài học) */
+function dsBoHtml(coGiao) {
   const khois = Object.keys(TEN_KHOI).filter(k => KHO.ds.some(b => b.khoi === k));
   if (!khois.includes(hocKhoi)) hocKhoi = khois.includes(ME?.khoi) ? ME.khoi : khois[0];
   const trongKhoi = KHO.ds.filter(b => b.khoi === hocKhoi), kys = Object.keys(KHO.KY).filter(k => trongKhoi.some(b => b.ky === k));
   if (hocKy && !kys.includes(hocKy)) hocKy = '';
   const ds = trongKhoi.filter(b => !hocKy || b.ky === hocKy);
   return `<div class="tabs khoi" role="tablist" aria-label="Khối">${khois.map(k => `<button type="button" class="tab k-${k} ${k === hocKhoi ? 'on' : ''}" data-khoi="${k}" role="tab" aria-selected="${k === hocKhoi}"><b class="kb">${KHOI_NHAN[k]}</b>${TEN_KHOI[k]}</button>`).join('')}</div>
+  ${coGiao ? giaoHtml() : ''}
   ${kys.length > 1 ? `<div class="tabs ky">${['', ...kys].map(k => `<button type="button" class="tab ${k === hocKy ? 'on' : ''}" data-ky="${k}">${k ? KY_ICON[k] + ' ' + KHO.KY[k] : 'Mọi kỳ'}</button>`).join('')}</div>` : ''}
   <div class="grid bo-grid" style="width:100%">${ds.map(b => `<button type="button" class="card card-link bo-card k-${b.khoi}" data-bo="${esc(b.ma)}"><span class="kb kb-lg" aria-hidden="true">${KHOI_NHAN[b.khoi]}</span>
     <span class="bo-in"><span class="kick">${KY_ICON[b.ky]} ${esc(KHO.KY[b.ky])} · ${esc(TEN_KHOI[b.khoi])}</span><h3>${esc(b.ten)}</h3>
@@ -51,8 +63,10 @@ function noiDsBo(goc, sau) {
   goc.querySelectorAll('[data-khoi]').forEach(b => b.onclick = () => { hocKhoi = b.dataset.khoi; hocKy = ''; sau(); });
   goc.querySelectorAll('[data-ky]').forEach(b => b.onclick = () => { hocKy = b.dataset.ky; sau(); });
   goc.querySelectorAll('[data-bo]').forEach(b => b.onclick = () => { boChon = b.dataset.bo; view = 'bo'; ve(); scrollTo(0, 0); });
+  goc.querySelectorAll('[data-lam]').forEach(b => b.onclick = () => moBai(+b.dataset.lam));
+  goc.querySelectorAll('[data-xem]').forEach(b => b.onclick = () => xemLuot(+b.dataset.xem));
 }
-const khungBo = () => { const lai = () => { $('#dsBo').innerHTML = dsBoHtml(); noiDsBo($('#dsBo'), lai); }; noiDsBo($('#dsBo'), lai); };
+const khungBo = coGiao => { const lai = () => { $('#dsBo').innerHTML = dsBoHtml(coGiao); noiDsBo($('#dsBo'), lai); }; noiDsBo($('#dsBo'), lai); return lai; };
 const tieuMuc = (icon, mau, ten, dem) => `<div class="sec-h rv"><span class="sec-i" style="--sc:var(--${mau})" aria-hidden="true">${icon}</span><h2>${ten}</h2>${dem ? `<span class="pill">${dem}</span>` : ''}</div>`;
 
 /* ---------- chưa đăng nhập ---------- */
@@ -141,8 +155,9 @@ VIEW.home = () => ME ? veTrangChuHS() : veCongKhai();
 
 /* ---------- bài học (kho học liệu, xem được khi chưa đăng nhập) ---------- */
 VIEW.hoc = function veHoc() {
-  $('#view').innerHTML = `<div class="stack"><span class="kick">${ME ? TEN_KHOI[ME.khoi] : 'Kho học liệu'}</span><h1>Bài học</h1><p class="lede">Chọn khối và kỳ, mở một bài để xem kiến thức cần nhớ.${ME ? '' : ' Muốn làm bài, hãy đăng nhập.'}</p></div><div id="dsBo" class="stack" style="width:100%">${dsBoHtml()}</div>`;
-  khungBo();
+  $('#view').innerHTML = `<div class="stack"><span class="kick">${ME ? TEN_KHOI[ME.khoi] : 'Kho học liệu'}</span><h1>Bài học</h1><p class="lede">Chọn khối và kỳ, mở một bài để xem kiến thức cần nhớ.${ME ? '' : ' Muốn làm bài, hãy đăng nhập.'}</p></div><div id="dsBo" class="stack" style="width:100%">${dsBoHtml(true)}</div>`;
+  const lai = khungBo(true);
+  if (ME && !bai) goi('bai-giao').then(r => { bai = r.bai; if (view === 'hoc') lai(); }).catch(e => { if (e.het) ve(); });   // chưa có danh sách (chưa vào trang chủ) thì tải một lần
 };
 VIEW.bo = function veBo() {
   const b = KHO.theo[boChon]; if (!b) { view = 'hoc'; return ve(); }

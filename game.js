@@ -54,7 +54,7 @@ async function batDauChoi(id, nut) {
     const r = await goi(`bai-giao/${id}/bat-dau`, {});
     let hs = HOSO; if (!hs) { try { hs = HOSO = await goi('ho-so'); } catch (e) {} }
     const cau = r.cau.map(i => ({ id: i, q: KHO.cau(r.bo, i) })).filter(c => c.q);
-    GM = { pha: 'choi', luot: r.luot_id, bai: r.tieu_de, lan: r.lan, cfg: { giay: r.giay, giay_tf: r.giay_tf, khong_gio: !!r.khong_gio }, cau, tl: { ...r.tl }, ms: { ...r.ms },
+    GM = { pha: 'choi', id, luot: r.luot_id, bai: r.tieu_de, lan: r.lan, cfg: { giay: r.giay, giay_tf: r.giay_tf, khong_gio: !!r.khong_gio }, cau, tl: { ...r.tl }, ms: { ...r.ms },
       i: 0, diem: 0, chuoi: 0, hero: heroOf(hs || {}), pet: hs?.nhan_vat?.pet || '', cho: [] };
     while (GM.i < cau.length && GM.tl[cau[GM.i].id] !== undefined) {   // làm tiếp lượt đang dở: tính lại điểm các câu đã trả lời
       const c = cau[GM.i], [pt, ok] = gTinh(GM, c.q, GM.tl[c.id], GM.ms[c.id] ?? 0, GM.chuoi + 1);
@@ -107,7 +107,9 @@ function veCauGame() {
   document.querySelectorAll('.g-ds [data-gi]').forEach(b => b.onclick = () => {   // luyện tập: nhảy sang câu chưa làm (câu đang làm bỏ dở, quay lại sau)
     const j = +b.dataset.gi; if (xong || j === g.i) return; clearInterval(gTimer); g.i = j; veCauGame(); scrollTo(0, 0);
   });
-  SanKhau.set('g:' + g.luot + ':' + g.i, q, 'q'); $('#view').appendChild(SanKhau.el(g.hero, g.pet, (ME.ten || '').trim().split(/\s+/).pop()));
+  SanKhau.set('g:' + g.luot + ':' + g.i, q, 'q');
+  const sk = SanKhau.el(g.hero, g.pet, (ME.ten || '').trim().split(/\s+/).pop());   // sân khấu đặt ngay sau khung câu hỏi: Thầy sát cạnh trái, Trò sát cạnh phải (san_khau.css, .g-stage-cau)
+  if (sk) { sk.classList.add('g-stage-cau'); $('#view .cau').after(sk); }
   const ms = () => Date.now() - t0;
   const hero = () => {};
   const ketThuc = r => {
@@ -160,7 +162,7 @@ async function ketThucGame() {
   clearInterval(gTimer); const g = GM; g.pha = 'nop';   // đang nộp: câu đang chờ không tự chuyển tiếp nữa
   if (g.tap) { const dung = g.cau.filter(c => g.tl[c.id] != null && g.tl[c.id] !== -1 && CHAM.chamCau(c.q, g.tl[c.id]) === 1).length; g.res = { dung, tong: g.cau.length, diem_game: g.diem }; g.pha = 'xong'; veKetQuaGame(); scrollTo(0, 0); return; }
   $('#view').innerHTML = '<p class="muted">Đang nộp bài và tính điểm…</p>';
-  try { g.res = await goi(`luot/${g.luot}/nop`, { tl: g.tl, ms: g.ms }); g.pha = 'xong'; HOSO = null; veKetQuaGame(); scrollTo(0, 0); }
+  try { g.res = await goi(`luot/${g.luot}/nop`, { tl: g.tl, ms: g.ms }); g.pha = 'xong'; HOSO = null; bai = null; veKetQuaGame(); scrollTo(0, 0); }
   catch (e) { if (e.het) return ve(); toast(e.message); $('#view').innerHTML = `<div class="banner no" style="width:100%"><b>Chưa nộp được</b>${esc(e.message)}</div><button class="btn btn-primary" id="thuLai">Thử nộp lại</button>`; $('#thuLai').onclick = ketThucGame; }
 }
 /* Luyện tập kiểu game (từ trang Bài học): cùng luật chơi, nhưng chạy trên máy, không nộp, không tính điểm cho thầy/cô, không tính XP */
@@ -201,20 +203,32 @@ function veKetQuaTap() {
   $('#choiLai').onclick = () => batDauTap(b, g.pool, g.cau.length);
   $('#veBai').onclick = () => { GM = null; boChon = g.bo; view = 'bo'; ve(); scrollTo(0, 0); };
 }
+/* Ô xanh đậm gọn để chụp ảnh gửi thầy/cô: tên, lớp, tên bài, điểm, số câu đúng (kèm lần làm, giờ nộp) */
 function veKetQuaGame() {
   if (GM.tap) return veKetQuaTap();
   const g = GM, r = g.res, moi = (r.thanh_tuu_moi || []).map(id => TT.theo[id]).filter(Boolean), ty = r.tong ? r.dung / r.tong : 0;
+  const tg = new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
   $('#thanh').innerHTML = '';
   $('#view').innerHTML = `<div class="stack"><span class="kick">${esc(g.bai)} · lần ${g.lan}</span><h1>${ty >= .9 ? '⭐⭐⭐ Xuất sắc!' : ty >= .6 ? '⭐⭐ Khá lắm!' : '⭐ Cố lên!'}</h1></div>
-  <div class="card card-dark stack ketqua"><div class="g-sk g-sk-end"><span class="g-svg">${heroSVG(g.hero, ty >= .6 ? 'happy' : 'idle')}</span>${g.pet && PETS[g.pet] ? `<span class="g-svg g-pet">${petSVG(g.pet, ty >= .6 ? 'happy' : 'sad')}</span>` : ''}</div>
-    <span class="kick">Điểm nộp cho thầy/cô</span><b class="diem num">${so(r.diem)}<small>/10</small></b><p>Đúng hoàn toàn ${r.dung}/${r.tong} câu${r.tre ? ' · nộp trễ' : ''}.</p>
-    <span class="kick">Điểm game</span><b class="diem2 num">${so(r.diem_game)}</b><p>${r.ky_luc_moi ? '🏆 Phá kỷ lục! (kỷ lục cũ ' + so(r.ky_luc_cu) + ')' : r.ky_luc_cu ? 'Kỷ lục của em ở bài này: ' + so(Math.max(r.ky_luc_cu, r.diem_game)) : 'Lần đầu em chơi bài này.'}</p>
-    <p>Cấp ${r.cap} · ${so(r.xp)} XP</p></div>
+  <div class="card card-dark ketqua kq-anh">
+    <div class="kq-ai"><b class="kq-ten">${esc(ME.ten)}</b><span class="kq-lop">Lớp ${esc(ME.lop)}</span></div>
+    <p class="kq-bai">${esc(g.bai)}</p>
+    <div class="kq-so"><div><span class="kick">Điểm</span><b class="diem num">${so(r.diem)}<small>/10</small></b></div>
+      <div><span class="kick">Số câu đúng</span><b class="diem num">${r.dung}<small>/${r.tong}</small></b></div></div>
+    <p class="kq-chan">Lần ${g.lan} · ${tg}${r.tre ? ' · nộp trễ' : ''}</p></div>
+  <div class="card stack" style="width:100%;gap:4px"><span class="kick">Điểm game</span><b class="diem2 num">${so(r.diem_game)}</b>
+    <span class="muted">${r.ky_luc_moi ? '🏆 Phá kỷ lục! (kỷ lục cũ ' + so(r.ky_luc_cu) + ')' : r.ky_luc_cu ? 'Kỷ lục của em ở bài này: ' + so(Math.max(r.ky_luc_cu, r.diem_game)) : 'Lần đầu em chơi bài này.'} · Cấp ${r.cap} · ${so(r.xp)} XP</span></div>
   ${moi.length ? `<div class="banner ok" style="width:100%"><b>Thành tựu mới!</b>${moi.map(d => `${d.icon} ${esc(d.ten)} (+${d.xp} XP)`).join(' · ')}</div>` : ''}
-  <div class="row"><button class="btn btn-primary" id="xem">Xem lại các câu ↓</button><button class="btn btn-ghost" id="hoso">Xem hồ sơ</button><button class="linkbtn" id="veDs">← Danh sách bài</button></div>
+  <div class="row"><button class="btn btn-primary" id="choiLai">Chơi lại</button><button class="btn btn-ghost" id="xem">Xem lại các câu ↓</button><button class="linkbtn" id="veDs">← Danh sách bài</button></div>
   ${gXemLai(g)}`;
   SanKhau.end('e:' + g.luot, ty * 100); $('#view').appendChild(SanKhau.el(g.hero, g.pet, (ME.ten || '').trim().split(/\s+/).pop())); gAnKhiXemLai();
   $('#xem').onclick = gXuong;
-  $('#hoso').onclick = () => { GM = null; chuyen('hs'); };
+  $('#choiLai').onclick = async () => {   // lấy lại danh sách bài để biết còn lượt không, rồi vào màn chuẩn bị của bài này
+    const nut = $('#choiLai'); nut.disabled = true;
+    try { bai = (await goi('bai-giao')).bai; } catch (e) { nut.disabled = false; return toast(e.message); }
+    const b = bai.find(x => x.id === g.id);
+    if (!b || !(b.co_the_lam || b.dang_lam)) { nut.disabled = false; return toast('Em đã hết lượt làm bài này. Muốn làm lại, nhờ thầy/cô.'); }
+    GM = null; moBai(b.id);
+  };
   $('#veDs').onclick = () => { GM = null; chuyen('home'); };
 }

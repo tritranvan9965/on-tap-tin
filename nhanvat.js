@@ -1,10 +1,10 @@
-/* Nhân vật (4, vẽ bằng SVG) và thú cưng (5, vẽ bằng SVG): bản sao từ web luyện thi GenAI (cùng chủ), không dùng ảnh nhân vật bên ngoài.
+/* Nhân vật (4, vẽ bằng SVG) và thú cưng (6, vẽ bằng SVG): bản sao từ web luyện thi GenAI (cùng chủ), không dùng ảnh nhân vật bên ngoài.
    heroSVG(id, pose) pose: idle | think | worry | happy | bonk.  petSVG(id, pose) pose: idle | happy | sad | special.
    Mở khóa theo cấp: HERO_UNLOCK, PET_UNLOCK. petSpecial(box, id, back, bub): pet làm động tác riêng khi bấm vào. */
 const HEROES = { robo:"Robo", kai:"Kai", mia:"Mia", zed:"Zed" };
 const HERO_UNLOCK = { robo:1, kai:1, mia:1, zed:1 };
-const PETS = { meo:"Mèo Cam", cun:"Cún Nâu", cu:"Cú Mèo", cao:"Cáo Lửa", tho:"Thỏ Bông" };
-const PET_UNLOCK = { meo:2, cun:3, cu:5, cao:7, tho:9 };
+const PETS = { meo:"Mèo Cam", cun:"Cún Nâu", cu:"Cú Mèo", cao:"Cáo Lửa", tho:"Thỏ Bông", voi:"Voi Ma Mút" };
+const PET_UNLOCK = { meo:2, cun:3, cu:5, cao:7, tho:9, voi:11 };
 // Nhân vật / thú cưng ẢNH (bản sao từ web GenAI): img/nv/<id>/<tư thế>.webp. Đăng ký thêm vào HEROES/PETS và mở khóa theo cấp.
 const NV = {"chopper": {"name": "Chopper", "cap": 8, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}, "goku": {"name": "Goku", "cap": 4, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}, "gokublue": {"name": "Goku Blue", "cap": 15, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}, "luffy": {"name": "Luffy", "cap": 3, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}, "luffy5": {"name": "Luffy Gear 5", "cap": 14, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}, "nami": {"name": "Nami", "cap": 5, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}, "naruto": {"name": "Naruto", "cap": 6, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}, "shiba": {"name": "Shiba Béo", "cap": 12, "kind": "pet", "poses": ["happy", "idle", "sad"]}, "steve": {"name": "Steve", "cap": 9, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}, "zoro": {"name": "Zoro", "cap": 10, "kind": "hero", "poses": ["bonk", "happy", "idle", "think", "worry"]}};
 Object.keys(NV).forEach(id=>{ const v=NV[id]; if(v.kind==="pet"){ PETS[id]=v.name; PET_UNLOCK[id]=v.cap; } else { HEROES[id]=v.name; HERO_UNLOCK[id]=v.cap; } });
@@ -60,7 +60,7 @@ function heroSVG(id, pose){
   }
   return `<svg viewBox="0 0 120 124" aria-hidden="true">${body}${sline(A[0],sleeve,9)}${sline(A[1],sleeve,9)}${top}${head}${extra}${heroFace(pose,eye,ink)}${over}</svg>`;
 }
-// Thú cưng nhỏ (5 con, mở khóa theo cấp): mèo, chó, cú, cáo, thỏ. Tư thế: idle (đứng), happy (giơ tay cổ vũ, nhảy), sad (buồn, tai cụp), special (động tác riêng của từng loài: cún sủa, mèo vươn vai, cú xoay đầu, cáo vẫy đuôi, thỏ nhảy; chỉ gọi qua petSpecial()).
+// Thú cưng nhỏ (6 con, mở khóa theo cấp): mèo, chó, cú, cáo, thỏ, voi ma mút. Tư thế: idle (đứng), happy (giơ tay cổ vũ, nhảy), sad (buồn, tai cụp), special (động tác riêng của từng loài: cún sủa, mèo vươn vai, cú xoay đầu, cáo vẫy đuôi, thỏ nhảy, voi ma mút giơ vòi rống; chỉ gọi qua petSpecial()).
 // petSVG(id, pose): pose nhận cả tên tư thế của nhân vật (happy -> happy; worry / bonk -> sad; còn lại -> idle).
 const petPoseOf = p => p==="special" ? "special" : p==="happy"||p==="cheer" ? "happy" : p==="worry"||p==="bonk"||p==="sad" ? "sad" : "idle";
 function petEyes(pose,y,ink){
@@ -123,6 +123,21 @@ function petSVG(id, pose){
     return wrap(`<circle cx="61" cy="64" r="6.5" fill="#fff"/>`+body(C,"#fff")+arms(C)+feet(C)+ears
       +`<g transform="translate(0 ${dy})"><circle cx="40" cy="32" r="17" fill="${C}"/><circle cx="29" cy="38" r="4" fill="${I}" opacity=".7"/><circle cx="51" cy="38" r="4" fill="${I}" opacity=".7"/><path d="M38 36 h4 l-2 2.6z" fill="#E87A9A"/>${petEyes(sp?"happy":pose,30,ink)}${happy||sp?`<path d="M35 40 Q40 48 45 40Z" fill="#8B2E2E"/><rect x="38" y="40" width="4" height="4" rx="1" fill="#fff"/>`:sad?sline("M36 44 Q40 41 44 44",ink,2.2):sline("M36 40 Q38 43 40 40 Q42 43 44 40",ink,2)}</g>`);
   }
+  if(id==="voi"){           // voi ma mút: lông nâu xù, tai to, ngà cong; vòi vẫy sang bên khi vui, rủ thẳng khi buồn, giơ cao rống khi special (miệng nằm dưới vòi nên chỉ thấy khi vòi giơ)
+    const C="#8A5634", D="#5E3720", B="#B07A52", I="#D9A07E", T="#FFF4DC";
+    const ear = (x,s) => { const r = happy ? 26*s : sad ? -22*s : 8*s, y = (sad?36:31)+dy;
+      return `<g transform="rotate(${r} ${x+10*s} ${y-6})"><ellipse cx="${x}" cy="${y}" rx="10" ry="13" fill="${C}"/><ellipse cx="${x+1.5*s}" cy="${y+1}" rx="6" ry="9" fill="${I}"/></g>`; };
+    const fur = sline("M23 54 l-3 3 l3 2 l-3 3 M57 54 l3 3 l-3 2 l3 3",D,1.8)+sline("M33 50 l2 -3 l2 3 M43 50 l2 -3 l2 3",D,1.6);
+    const tusk = s => sline(`M${40-5*s} 40 Q${40-15*s} 46 ${40-11*s} 55`,"#CDB88F",5.2)+sline(`M${40-5*s} 40 Q${40-15*s} 46 ${40-11*s} 55`,T,3.4);
+    const trunkD = sp ? "M40 36 Q37 24 43 13 Q46 8 51 10" : happy ? "M40 37 Q49 42 55 36 Q60 30 55 27" : sad ? "M40 37 Q41 50 40 62" : "M40 37 Q40 50 37 56 Q35 61 40 61";
+    const trunk = sline(trunkD,D,8.4)+sline(trunkD,C,6)+sline(sad?"M38 46 h4 M38 52 h4 M38 57 h4":"M38 45 h4 M37 50 h4",D,1.2);
+    const toot = sp ? `<g class="sp-wave" fill="none" stroke="${D}" stroke-width="2" stroke-linecap="round"><path d="M55 6 Q59 9 57 14"/><path d="M59 2 Q66 9 61 17"/></g>` : "";
+    const feet = `<ellipse cx="30" cy="70" rx="7.5" ry="5" fill="${D}"/><ellipse cx="50" cy="70" rx="7.5" ry="5" fill="${D}"/>`+sline("M27 72.5 h2 M31 72.5 h2 M47 72.5 h2 M51 72.5 h2",T,1.4);
+    return wrap(sline("M58 62 Q66 64 66 56",D,2.6)+`<circle cx="66.5" cy="55" r="2.6" fill="${D}"/>`+body(C,B)+fur+arms(C)+feet+ear(22,-1)+ear(58,1)
+      +`<g transform="translate(0 ${dy})"><circle cx="40" cy="31" r="17" fill="${C}"/>${sline("M33 15 Q35 9 38 14 M38 14 Q40 6 43 14 M43 14 Q46 9 47 15",D,2.6)}`
+      +`${petEyes(sp?"happy":pose,28,ink)}${happy||sp?`<path d="M35 42 Q40 51 45 42Z" fill="#8B2E2E"/>`:""}`
+      +tusk(1)+tusk(-1)+(sp?spg("sp-tail",40,37,trunk+toot):trunk)+`</g>`);
+  }
   // mèo cam (mặc định)
   const C="#F2994A", B="#FFE2BF";
   const tail = sline(happy||sp?"M58 62 Q78 54 70 34":"M58 64 Q78 62 72 46",C,6);
@@ -133,7 +148,7 @@ function petSVG(id, pose){
   return wrap(tail+body(C,B)+(sp?stretch(C):arms(C))+feet(C)+ears
     +`<g transform="translate(0 ${dy})"><circle cx="40" cy="32" r="17" fill="${C}"/>${sline("M40 16 L40 22 M35 17 L36 22 M45 17 L44 22","#C96F1E",2)}<ellipse cx="40" cy="39" rx="7.5" ry="5.5" fill="${B}"/><path d="M38 36 h4 l-2 2.6z" fill="#E87A8A"/>${sline("M21 34 L30 36 M21 40 L30 39 M59 34 L50 36 M59 40 L50 39","#8a5420",1.4)}${petEyes(sp?"happy":pose,30,ink)}${sp?meow:petMouth(pose,41,ink)}</g>`);
 }
-const PET_SP = { meo:{t:"Meooo~",ms:2400}, cun:{t:"Gâu! Gâu!",ms:2300}, cu:{t:"Húuu…",ms:2900}, cao:{t:"Yip yip!",ms:2400}, tho:{t:"Tưng tưng!",ms:2200} };
+const PET_SP = { meo:{t:"Meooo~",ms:2400}, cun:{t:"Gâu! Gâu!",ms:2300}, cu:{t:"Húuu…",ms:2900}, cao:{t:"Yip yip!",ms:2400}, tho:{t:"Tưng tưng!",ms:2200}, voi:{t:"Toòoot! 🎺",ms:2300} };
 function petSpecial(box, pid, back, bub){
   if(!box || box.dataset.sp || !pid) return false;
   const sp=PET_SP[pid]||{t:"✨",ms:2400}, cls="sp-"+(PET_SP[pid]?pid:"nv");
