@@ -166,11 +166,11 @@ async function ketThucGame() {
   catch (e) { if (e.het) return ve(); toast(e.message); $('#view').innerHTML = `<div class="banner no" style="width:100%"><b>Chưa nộp được</b>${esc(e.message)}</div><button class="btn btn-primary" id="thuLai">Thử nộp lại</button>`; $('#thuLai').onclick = ketThucGame; }
 }
 /* Luyện tập kiểu game (từ trang Bài học): cùng luật chơi, nhưng chạy trên máy, không nộp, không tính điểm cho thầy/cô, không tính XP */
-async function batDauTap(b, ds, nCau = 20) {
+async function batDauTap(b, ds) {
   let hs = HOSO; if (!hs) { try { hs = HOSO = await goi('ho-so'); } catch (e) {} }
-  const cau = [...ds].sort(() => Math.random() - .5).slice(0, nCau).map(q => ({ id: q.id, q }));
+  const cau = ds.map(q => ({ id: q.id, q }));   // toàn bộ câu của bài / chủ đề đã chọn, đúng thứ tự trong bộ (không xáo, không giới hạn số câu)
   if (!cau.length) return toast('Chưa có câu nào để chơi.');
-  GM = { tap: true, pool: ds, bo: b.ma, pha: 'choi', luot: 'tap' + Date.now(), bai: b.ten, lan: '', cfg: { giay: 30, giay_tf: 60, khong_gio: false }, cau, tl: {}, ms: {},
+  GM = { tap: true, pool: ds, bo: b.ma, pha: 'choi', luot: 'tap' + Date.now(), bai: b.ten, lan: '', cfg: { giay: 45, giay_tf: 90, khong_gio: false }, cau, tl: {}, ms: {},
     i: 0, diem: 0, chuoi: 0, hero: heroOf(hs || {}), pet: hs?.nhan_vat?.pet || '', cho: [] };
   boChon = b.ma; view = 'game'; ve(); scrollTo(0, 0);
 }
@@ -200,7 +200,7 @@ function veKetQuaTap() {
   $('#xem').onclick = gXuong;
   SanKhau.end('e:' + g.luot, ty * 100); $('#view').appendChild(SanKhau.el(g.hero, g.pet, (ME.ten || '').trim().split(/\s+/).pop())); gAnKhiXemLai();
   const b = KHO.theo[g.bo];
-  $('#choiLai').onclick = () => batDauTap(b, g.pool, g.cau.length);
+  $('#choiLai').onclick = () => batDauTap(b, g.pool);
   $('#veBai').onclick = () => { GM = null; boChon = g.bo; view = 'bo'; ve(); scrollTo(0, 0); };
 }
 /* Ô xanh đậm gọn để chụp ảnh gửi thầy/cô: tên, lớp, tên bài, điểm, số câu đúng (kèm lần làm, giờ nộp) */

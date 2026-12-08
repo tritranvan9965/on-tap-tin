@@ -115,7 +115,7 @@ async function veBaiMau() {
   $('#tao').onclick = () => { mau = null; sauTao = null; chuyen('tao'); };
 }
 function veFormMau(che) {   // che: 'tao' | 'suamau'
-  const g = mau || { ten: '', bo: (tq.bo.find(b => b.khoi === '8') || tq.bo[0]).ma, nhom: [], so_cau: 0, so_ds: 0, giay: 30, giay_tf: 60, khong_gio: 0 };
+  const g = mau || { ten: '', bo: (tq.bo.find(b => b.khoi === '8') || tq.bo[0]).ma, nhom: [], so_cau: 0, so_ds: 0, giay: 45, giay_tf: 90, khong_gio: 0 };
   const gbo = tq.bo.find(b => b.ma === g.bo) || tq.bo[0];
   $('#view').innerHTML = `
   <div class="stack" style="gap:4px"><span class="kick">Thư viện bài</span><h1>${che === 'suamau' ? 'Sửa bài' : 'Tạo bài mới'}</h1>${che === 'suamau' ? '<p class="muted" style="margin:0">Sửa bài không đổi những lần đã giao trước đó.</p>' : ''}</div>

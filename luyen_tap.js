@@ -56,7 +56,7 @@ const LT = (() => {
       nd.innerHTML = `<div class="lt-chips"><label class="lt-sel"><span class="muted">Chủ đề</span><select id="ltChude" aria-label="Chọn chủ đề">
           <option value="" ${S.g === '' ? 'selected' : ''}>Tất cả chủ đề (${b.cau.length} câu)</option>
           ${coChuDe ? chuDe.map(c => `<option value="${esc(c.g)}" ${S.g === c.g ? 'selected' : ''}>${esc(c.ten)} (${b.cau.filter(q => q.g === c.g).length} câu)</option>`).join('') : ''}</select></label></div>
-        ${ds.length ? `<div class="card stack"><h3>🎮 Chơi kiểu game</h3><p class="muted">${Math.min(20, ds.length)} câu ngẫu nhiên, có đồng hồ, điểm tốc độ và chuỗi đúng. Không nộp cho thầy/cô, không tính điểm.</p>
+        ${ds.length ? `<div class="card stack"><h3>🎮 Chơi kiểu game</h3><p class="muted">Toàn bộ ${ds.length} câu theo thứ tự trong bài, có đồng hồ, điểm tốc độ và chuỗi đúng. Không nộp cho thầy/cô, không tính điểm.</p>
         <div class="row"><button class="btn btn-primary btn-lg" id="ltGame">Bắt đầu chơi</button></div></div>` : '<div class="banner"><b>Không có câu hỏi</b></div>'}`;
       nd.querySelector('#ltChude')?.addEventListener('change', e => { S.g = e.target.value; luu(); veTab(); });
       nd.querySelector('#ltGame')?.addEventListener('click', () => batDauTap(b, ds));
