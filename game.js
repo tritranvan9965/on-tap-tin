@@ -75,7 +75,7 @@ function guiCau(g, id, r, m) {
 function guiCho(g, roi) {
   if (!g || (g.pha !== 'choi' && !(g.tap && g.pha === 'nop')) || !g.cho.length || (g.dangGui && !roi)) return;
   const ds = [...g.cho]; if (!roi) g.dangGui = true;
-  goi(g.tap ? 'luyen/luu' : `luot/${g.luot}/luu`, { ...(g.tap ? { bo: g.bo } : {}), tl: Object.fromEntries(ds.map(i => [i, g.tl[i]])), ms: Object.fromEntries(ds.map(i => [i, g.ms[i]])) }, roi ? { keepalive: true } : undefined)
+  goi(g.tap ? 'luyen/luu' : `luot/${g.luot}/luu`, { ...(g.tap ? { bo: g.bo, xong: g.pha === 'nop' } : {}), tl: Object.fromEntries(ds.map(i => [i, g.tl[i]])), ms: Object.fromEntries(ds.map(i => [i, g.ms[i]])) }, roi ? { keepalive: true } : undefined)
     .then(() => { g.cho = g.cho.filter(i => !ds.includes(i)); }).catch(e => { if (e.het && !roi) ve(); }).finally(() => { if (!roi) g.dangGui = false; });
 }
 addEventListener('pagehide', () => guiCho(GM, true));
@@ -159,7 +159,7 @@ function hoiNopSom(g) {
 }
 async function ketThucGame() {
   clearInterval(gTimer); const g = GM; g.pha = 'nop';   // đang nộp: câu đang chờ không tự chuyển tiếp nữa
-  if (g.tap) { guiCho(g, true); const dung = g.cau.filter(c => g.tl[c.id] != null && g.tl[c.id] !== -1 && CHAM.chamCau(c.q, g.tl[c.id]) === 1).length; g.res = { dung, tong: g.cau.length, diem_game: g.diem }; g.pha = 'xong'; veKetQuaGame(); scrollTo(0, 0); return; }
+  if (g.tap) { const conCho = g.cho.length; guiCho(g, true); if (!conCho) goi('luyen/luu', { bo: g.bo, tl: {}, xong: true }, { keepalive: true }).catch(() => {}); HOSO = null; const dung = g.cau.filter(c => g.tl[c.id] != null && g.tl[c.id] !== -1 && CHAM.chamCau(c.q, g.tl[c.id]) === 1).length; g.res = { dung, tong: g.cau.length, diem_game: g.diem }; g.pha = 'xong'; veKetQuaGame(); scrollTo(0, 0); return; }
   $('#view').innerHTML = '<p class="muted">Đang nộp bài và tính điểm…</p>';
   try { g.res = await goi(`luot/${g.luot}/nop`, { tl: g.tl, ms: g.ms }); g.pha = 'xong'; HOSO = null; bai = null; veKetQuaGame(); scrollTo(0, 0); }
   catch (e) { if (e.het) return ve(); toast(e.message); $('#view').innerHTML = `<div class="banner no" style="width:100%"><b>Chưa nộp được</b>${esc(e.message)}</div><button class="btn btn-primary" id="thuLai">Thử nộp lại</button>`; $('#thuLai').onclick = ketThucGame; }
