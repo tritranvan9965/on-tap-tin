@@ -91,7 +91,7 @@ function ve() {
 
 /* ---------- thẻ bài được giao ---------- */
 function theBai(b) {
-  const qua = b.han && Date.now() > b.han, con = b.so_lan - b.da_lam, nh = nhanHan(b);
+  const qua = b.han && Date.now() > b.han, con = b.so_lan ? b.so_lan - b.da_lam : Infinity, nh = nhanHan(b);
   let pill = '<span class="pill">Chưa làm</span>';
   if (b.dang_lam) pill = '<span class="pill warn">Đang làm dở</span>';
   else if (b.da_nop) pill = `<span class="pill ok">${so(b.diem)} điểm</span>`;
@@ -100,7 +100,7 @@ function theBai(b) {
   const nut = b.dang_lam ? `<button class="btn btn-primary btn-sm" data-lam="${b.id}">Chơi tiếp</button>`
     : b.co_the_lam ? `<button class="btn btn-primary btn-sm" data-lam="${b.id}">${b.da_nop ? 'Chơi lại' : 'Vào chơi'}</button>` : '';
   return `<div class="card stack bai k-${b.khoi} ${b.trang_thai === 'mo' && !b.da_nop && nh.cls ? 'u-' + nh.cls : ''}"><span class="kick">${esc(tenKy(b.bo))} · ${esc(TEN_KHOI[b.khoi])}</span><h3>${esc(b.tieu_de)}</h3>
-    <span class="muted">${b.so_cau ? b.so_cau + ' câu' : 'Cả bộ câu của bài'} · ${b.khong_gio ? 'không giới hạn giờ' : b.giay + ' giây/câu'} · Đã làm ${b.da_lam}/${b.so_lan} lần${b.da_nop && b.cach_tinh === 'cao' ? ' · tính điểm cao nhất' : b.da_nop && b.cach_tinh === 'cuoi' ? ' · tính lần cuối' : ''}</span>
+    <span class="muted">${b.so_cau ? b.so_cau + ' câu' : 'Cả bộ câu của bài'} · ${b.khong_gio ? 'không giới hạn giờ' : b.giay + ' giây/câu'} · Đã làm ${b.da_lam}${b.so_lan ? '/' + b.so_lan : ''} lần${b.so_lan ? '' : ' · làm không giới hạn'}${b.da_nop && b.cach_tinh === 'cao' ? ' · tính điểm cao nhất' : b.da_nop && b.cach_tinh === 'cuoi' ? ' · tính lần cuối' : ''}</span>
     <div class="row">${pill}${b.trang_thai === 'mo' && !b.da_nop || nh.cls === 'no' ? `<span class="pill ${nh.cls}">${nh.text}</span>` : ''}${b.lan_cuoi?.tre ? '<span class="pill warn">Nộp trễ</span>' : ''}</div>
     <div class="row">${nut}${b.da_nop ? `<button class="btn btn-ghost btn-sm" data-xem="${b.lan_cuoi.id}">Xem lần gần nhất</button>` : ''}${!nut && !b.da_nop && b.trang_thai === 'mo' ? '<span class="muted">Nhờ thầy/cô cho làm thêm.</span>' : ''}${!b.co_the_lam && b.da_nop && b.trang_thai === 'mo' && con <= 0 ? '<span class="muted">Hết lượt. Muốn làm lại, nhờ thầy/cô.</span>' : ''}</div></div>`;
 }

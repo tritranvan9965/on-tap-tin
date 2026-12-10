@@ -57,7 +57,7 @@ function dsBoHtml(coGiao) {
   <div class="grid bo-grid" style="width:100%">${ds.map(b => `<button type="button" class="card card-link bo-card k-${b.khoi}" data-bo="${esc(b.ma)}"><span class="kb kb-lg" aria-hidden="true">${KHOI_NHAN[b.khoi]}</span>
     <span class="bo-in"><span class="kick">${KY_ICON[b.ky]} ${esc(KHO.KY[b.ky])} · ${esc(TEN_KHOI[b.khoi])}</span><h3>${esc(b.ten)}</h3>
     <span class="muted">${b.cau.length} câu · ${(b.chude || []).length || 1} chủ đề</span>
-    <span class="bo-go">${(b.chude || []).some(c => c.y) ? 'Xem kiến thức' : 'Xem bài'} →</span></span></button>`).join('') || '<p class="muted">Chưa có bài học nào.</p>'}</div>`;
+    <span class="bo-go">Vào ôn tập ngay →</span></span></button>`).join('') || '<p class="muted">Chưa có bài học nào.</p>'}</div>`;
 }
 function noiDsBo(goc, sau) {
   goc.querySelectorAll('[data-khoi]').forEach(b => b.onclick = () => { hocKhoi = b.dataset.khoi; hocKy = ''; sau(); });

@@ -43,7 +43,7 @@ async function veChuanBi(b) {
     <li>Câu đúng/sai nhiều ý: phải đúng hết các ý mới tính là đúng.</li>
     <li>Đã chọn đáp án là <b>không sửa được</b>. Hết giờ là mất câu đó.</li>
     <li>Điểm nộp cho thầy/cô tính theo tỉ lệ câu đúng (thang 10); điểm game để xếp hạng và phá kỷ lục.</li>
-    <li>Bài có ${b.so_cau ? b.so_cau + ' câu' : 'cả bộ câu của bài'}. Em còn ${b.so_lan - b.da_lam} lượt. Hạn nộp: ${hanText(b.han)}.</li></ul>
+    <li>Bài có ${b.so_cau ? b.so_cau + ' câu' : 'cả bộ câu của bài'}. ${b.so_lan ? `Em còn ${b.so_lan - b.da_lam} lượt` : 'Em được làm không giới hạn số lần'}. Hạn nộp: ${hanText(b.han)}.</li></ul>
     <div class="row"><button class="btn btn-primary btn-lg" id="batDau">Bắt đầu</button><button class="linkbtn" id="veDs">← Danh sách bài</button></div></div>`;
   $('#veDs').onclick = () => chuyen('home');
   $('#batDau').onclick = () => batDauChoi(b.id, $('#batDau'));

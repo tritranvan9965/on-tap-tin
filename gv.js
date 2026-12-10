@@ -169,7 +169,7 @@ function veFormMau(che) {   // che: 'tao' | 'suamau'
 /* ---------- giao bài: chọn bài có sẵn + lớp nhận + hạn + số lượt + cách tính ---------- */
 async function veGiao(che) {   // che: 'moi' | 'giao-lai' (cùng nội dung với bài đã giao) | 'sua' (sửa bài đã giao)
   if (che === 'moi') { await nhanh(async () => { maus = (await goi('gv/bai-mau')).bai; })(); if (!maus) return; }
-  const goc = che === 'moi' ? null : mau, g = goc || { so_lan: 2, han: Date.now() + 3 * 864e5, cach_tinh: 'cao', dich: { lop: [], khoi: [], hs: [] } };
+  const goc = che === 'moi' ? null : mau, g = goc || { so_lan: 0, han: Date.now() + 3 * 864e5, cach_tinh: 'cao', dich: { lop: [], khoi: [], hs: [] } };
   const tieu = che === 'sua' ? 'Sửa bài đã giao' : che === 'giao-lai' ? 'Giao lại bài' : 'Giao bài';
   const dtl = t => { if (!t) return ''; const d = new Date(t - new Date(t).getTimezoneOffset() * 6e4); return d.toISOString().slice(0, 16); };
   const hsChon = new Map((g.dich.hs || []).map(id => [id, '#' + id]));
@@ -183,7 +183,7 @@ async function veGiao(che) {   // che: 'moi' | 'giao-lai' (cùng nội dung vớ
     <div class="field"><label for="tt">Tên hiển thị cho học sinh</label><input id="tt" maxlength="120" value="${esc(goc?.tieu_de || '')}" placeholder="để trống = tên bài"></div>
     <div class="row" style="align-items:flex-start;width:100%">
       <div class="field" style="flex:1 1 220px"><label for="han">Hạn nộp (bỏ trống = không hạn)</label><input id="han" type="datetime-local" value="${dtl(g.han)}"></div>
-      <div class="field" style="flex:1 1 140px"><label for="sl">Số lượt làm</label><input id="sl" type="number" min="1" max="20" value="${g.so_lan}"></div>
+      <div class="field" style="flex:1 1 140px"><label for="sl">Số lượt làm (0 = không giới hạn)</label><input id="sl" type="number" min="0" max="20" value="${g.so_lan}"></div>
       <div class="field" style="flex:1 1 200px"><label for="ct">Điểm tính theo</label><select id="ct"><option value="cao" ${g.cach_tinh === 'cao' ? 'selected' : ''}>Lần làm cao nhất</option><option value="cuoi" ${g.cach_tinh === 'cuoi' ? 'selected' : ''}>Lần làm cuối</option><option value="dau" ${g.cach_tinh === 'dau' ? 'selected' : ''}>Lần làm đầu tiên</option></select></div>
     </div>
     <div class="field"><label>Lớp nhận bài</label><div class="chon-lop" id="lop"></div></div>
@@ -241,7 +241,7 @@ async function veChiTiet() {
   const tb = dd.length ? dd.reduce((a, h) => a + h.diem, 0) / dd.length : null;
   $('#view').innerHTML = `
   <div class="row" style="justify-content:space-between;width:100%"><div class="stack" style="gap:4px"><button class="linkbtn" id="ve">← Danh sách bài</button><h1>${esc(b.tieu_de)}</h1>
-    <span class="muted">${esc(KHO.tenBo(b.bo))} · ${b.so_cau ? b.so_cau + ' câu' : 'cả chủ đề'} · ${b.khong_gio ? 'không giới hạn giờ' : b.giay + ' giây/câu (đúng/sai ' + b.giay_tf + ')'} · tối đa ${b.so_lan} lần · tính điểm ${b.cach_tinh === 'cao' ? 'cao nhất' : b.cach_tinh === 'cuoi' ? 'lần cuối' : 'lần đầu'} · hạn ${b.han ? gio(b.han) : 'không có'}${b.trang_thai === 'dong' ? ' · ĐÃ ĐÓNG' : ''}</span></div>
+    <span class="muted">${esc(KHO.tenBo(b.bo))} · ${b.so_cau ? b.so_cau + ' câu' : 'cả chủ đề'} · ${b.khong_gio ? 'không giới hạn giờ' : b.giay + ' giây/câu (đúng/sai ' + b.giay_tf + ')'} · ${b.so_lan ? 'tối đa ' + b.so_lan + ' lần' : 'không giới hạn số lần'} · tính điểm ${b.cach_tinh === 'cao' ? 'cao nhất' : b.cach_tinh === 'cuoi' ? 'lần cuối' : 'lần đầu'} · hạn ${b.han ? gio(b.han) : 'không có'}${b.trang_thai === 'dong' ? ' · ĐÃ ĐÓNG' : ''}</span></div>
     <div class="hang-nut"><button class="btn btn-ghost btn-sm" id="csv">Tải CSV điểm</button><button class="btn btn-ghost btn-sm" id="gl">Giao lại</button><button class="btn btn-ghost btn-sm" id="sua">Sửa hạn / số lần</button>
       <button class="btn btn-ghost btn-sm" id="dong">${b.trang_thai === 'mo' ? 'Đóng bài' : 'Mở lại bài'}</button>${ME.qtv ? '<button class="btn btn-danger btn-sm" id="xoa">Xoá</button>' : ''}</div></div>
   <div class="so-lieu"><div class="card"><span class="muted">Đã nộp</span><b class="num">${dem('da_nop')}/${hien.length}</b></div><div class="card"><span class="muted">Đang làm</span><b class="num">${dem('dang_lam')}</b></div>
