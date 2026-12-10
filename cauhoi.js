@@ -1025,7 +1025,7 @@ const CAU={
     "Chia sẻ sơ đồ tư duy hoặc bài trình chiếu để các thành viên khác chủ động cập nhật.",
     "Chia sẻ sơ đồ tư duy hoặc bài trình chiếu để các thành viên khác xem."
    ],
-   "a": 1
+   "a": 0
   },
   {
    "id": "9-26",
@@ -1327,7 +1327,7 @@ const CAU={
    ],
    "a": [
     true,
-    false,
+    true,
     false,
     true
    ]
