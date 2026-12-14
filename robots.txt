@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /gv.html
+Sitemap: https://tin.tritri.study/sitemap.xml
