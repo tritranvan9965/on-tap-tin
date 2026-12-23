@@ -137,6 +137,7 @@ async function veTrangChuHS() {
       <div class="hero2-art hero2-art-sm" aria-hidden="true"><div class="stage">${svgHero(hero, 'happy', 'st st1 st-me')}${pet && PETS[pet] ? svgPet(pet, 'happy', 'st st2') : ''}</div><span class="fl f2">⭐</span><span class="fl f1">${chua.length ? '📌 ' + chua.length + ' bài' : '✅'}</span></div>
     </div>
   </section>
+  <div id="btMuc" class="bt-trangchu stack" style="width:100%" hidden></div>
   ${tieuMuc('📌', 'c-gold', 'Bài chưa làm', chua.length)}
   ${chua.length ? `<div class="grid rv" style="width:100%">${chua.map(theBai).join('')}</div>`
     : `<div class="banner ok rv" style="width:100%"><b>${bai.length ? 'Em đã làm hết bài được giao!' : 'Chưa có bài nào được giao'}</b>${bai.length ? 'Khi thầy/cô giao bài mới, bài sẽ hiện ngay ở đây. Em có thể xem lại kiến thức ở mục "Bài học".' : 'Khi thầy/cô giao bài, bài sẽ hiện ở đây. Trong lúc chờ, em xem kiến thức ở mục "Bài học".'}</div>`}
@@ -148,6 +149,7 @@ async function veTrangChuHS() {
   document.querySelectorAll('[data-xem]').forEach(b => b.onclick = () => xemLuot(+b.dataset.xem));
   const hs = $('#toiHoSo'); if (hs) hs.onclick = () => chuyen('hs'); const bb = $('#toiBv'); if (bb) bb.onclick = () => chuyen('bv');
   khungBo(); hieuUng($('#view'));
+  BaiThi.muc($('#btMuc'));   // chỉ hiện khi thầy/cô đang bật xem bài thi cho lớp
 }
 
 VIEW.home = () => ME ? veTrangChuHS() : veCongKhai();

@@ -29,6 +29,7 @@ async function ve() {
   if (view === 'day') return veDayHoc();
   if (view === 'bai1') return veMotBaiGV();
   if (view === 'diem') return veDiemLop();
+  if (view === 'tra') return TraBai.man();
   if (view === 'bai') return veBaiMau();
   if (view === 'tao' || view === 'suamau') return veFormMau(view);
   if (view === 'moi' || view === 'sua' || view === 'giao-lai') return veGiao(view);

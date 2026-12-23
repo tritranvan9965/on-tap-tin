@@ -48,7 +48,7 @@ const XuatExcel = (() => {
       sheet.push({ ten: s.getAttribute('name'), duong, doc, cot, hang, bang: (await lienKet(duong)).filter(r => r.loai.endsWith('/table')).map(r => r.duong) });
     }
     if (!sheet.length) throw new Error('Không thấy sheet nào có cột "Tên đăng nhập".');
-    return { zip, sheet };
+    return { zip, sheet, giaTri };
   }
 
   const oCua = (row, so) => con(row, 'c').find(c => soCot(c.getAttribute('r')) === so);
@@ -137,6 +137,36 @@ const XuatExcel = (() => {
     return { soEm: daDien.size, ghi, giu, congThuc, khongThay: [...tk].filter(k => !thay.has(k)) };
   }
   const taiVe = (blob, ten) => { const url = URL.createObjectURL(blob), a = Object.assign(document.createElement('a'), { href: url, download: ten }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); };
+
+  /* Điểm thi (Trả bài): chỉ lập danh sách ô SẼ ĐỔI để GV xem trước, chưa sửa gì. ds: [{tk, ten, sheet, cot, diem}] */
+  function keHoach(tep, ds) {
+    const doi = [], loi = []; let giong = 0;
+    for (const e of ds) {
+      const sh = tep.sheet.find(s => s.ten === e.sheet);
+      if (!sh) { loi.push(`${e.ten}: file không có sheet "${e.sheet}" (có cột "Tên đăng nhập")`); continue; }
+      const c = sh.cot.find(c => c.ten.toLowerCase() === e.cot.toLowerCase());
+      if (!c || KHONG_GHI.includes(c.ten.toLowerCase())) { loi.push(`${e.ten}: sheet ${e.sheet} không có cột điểm "${e.cot}"`); continue; }
+      const hang = sh.hang.filter(h => h.tk === chuanTk(e.tk));
+      if (hang.length !== 1) { loi.push(`${e.ten} (${e.tk}): ${hang.length ? 'tên đăng nhập bị trùng nhiều dòng' : 'không thấy tên đăng nhập'} trong sheet ${e.sheet}`); continue; }
+      const h = hang[0], o = oCua(h.row, c.so);
+      if (o && con(o, 'f').length) { loi.push(`${e.ten}: ô ${tenCot(c.so) + h.n} là công thức`); continue; }
+      const cu = String(tep.giaTri(o)).trim();
+      if (cu !== '' && Number(cu.replace(',', '.')) === e.diem) { giong++; continue; }
+      doi.push({ sheet: sh.ten, o: tenCot(c.so) + h.n, ten: e.ten, tk: e.tk, cu, moi: e.diem, sh, h, so: c.so });
+    }
+    return { doi, loi, giong };
+  }
+  /* Ghi đúng các ô trong kế hoạch (cùng tep đã lập kế hoạch) → Blob .xlsx */
+  async function ghiKeHoach(tep, kh) {
+    for (const x of kh.doi) {
+      const o = taoO(x.sh, x.h.row, x.h.n, x.so);
+      while (o.firstChild) o.removeChild(o.firstChild);
+      o.removeAttribute('t');
+      const gt = tao(x.sh.doc, 'v'); gt.textContent = String(x.moi); o.appendChild(gt);
+    }
+    for (const sh of new Set(kh.doi.map(x => x.sh))) tep.zip.file(sh.duong, ra(sh.doc), { createFolders: false });
+    return tep.zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
 
   /* ---------- giao diện ---------- */
   function ve(box, lops) {
@@ -228,5 +258,5 @@ const XuatExcel = (() => {
       nut.disabled = false;
     }
   }
-  return { ve, docFile, dien };
+  return { ve, docFile, dien, keHoach, ghiKeHoach, taiVe };
 })();

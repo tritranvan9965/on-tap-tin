@@ -26,16 +26,16 @@ const hanText = h => h ? gio(h) : 'không có hạn';
 const CONG_KHAI = ['home', 'hoc', 'bo', 'bai_hoc', 'dn'];   // màn xem được khi chưa đăng nhập
 async function khoiDong() {
   ME = await Chung.khoiPhuc(); if (ME && ME.vai === 'gv') { GV = ME; ME = null; } else if (ME && ME.vai !== 'hs') { Chung.dangXuat(); ME = null; }
-  $('#outBtn').onclick = () => { if (GV) phienGV(false); Chung.dangXuat(); ME = null; GV = null; bai = null; lam = null; HOSO = null; view = 'home'; ve(); };
+  $('#outBtn').onclick = () => { if (GV) phienGV(false); Chung.dangXuat(); ME = null; GV = null; bai = null; lam = null; HOSO = null; BaiThi.quen(); view = 'home'; ve(); };
   $('#inBtn').onclick = () => { view = 'dn'; ve(); scrollTo(0, 0); };
   $('#menuBtn').hidden = false;
   ve();
 }
 function chuyen(v) { XemSlide.huy(); if (typeof gTimer !== 'undefined') { clearInterval(gTimer); if (GM && GM.pha === 'choi') { guiCho(GM, true); GM = null; } } view = v; lam = null; ve(); scrollTo(0, 0); }
 function veNav() {   // menu thay đổi theo trạng thái đăng nhập
-  const ml = ME ? [['home', 'Trang chủ'], ['hoc', 'Bài học'], ['hs', 'Hồ sơ'], ['bv', 'Bảng vàng']] : [['home', 'Trang chủ'], ['hoc', 'Bài học']];
+  const ml = ME ? [['home', 'Trang chủ'], ['hoc', 'Bài học'], ['bai_thi', 'Bài thi của em'], ['hs', 'Hồ sơ'], ['bv', 'Bảng vàng']] : [['home', 'Trang chủ'], ['hoc', 'Bài học']];
   const nav = $('#nav'); nav.hidden = ME && ME.doi_mk;
-  const hien = view === 'game' && GM?.tap ? 'hoc' : ['lam', 'kq', 'chuanbi', 'game'].includes(view) ? 'home' : view === 'tk' ? 'hs' : view === 'bo' || view === 'bai_hoc' ? 'hoc' : view;
+  const hien = view === 'game' && GM?.tap ? 'hoc' : ['lam', 'kq', 'chuanbi', 'game'].includes(view) ? 'home' : view === 'tk' ? 'hs' : view === 'bo' || view === 'bai_hoc' ? 'hoc' : view === 'bai_thi_xem' ? 'bai_thi' : view;
   nav.innerHTML = ml.map(([v, t]) => `<a class="tlink ${v === hien ? 'on' : ''}" href="#" data-v="${v}">${t}</a>`).join('') + (GV ? '<a class="tlink" href="gv.html" id="toiGV">Trang GV</a>' : '');
   if (GV) $('#toiGV').onclick = () => phienGV(true);
   nav.querySelectorAll('.tlink[data-v]').forEach(a => a.onclick = e => { e.preventDefault(); chuyen(a.dataset.v); document.body.classList.remove('menu-open'); });

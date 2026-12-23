@@ -1,0 +1,57 @@
+/* Bài thi của em + Trả bài. Dùng biến của design-1; phông: chữ Be Vietnam Pro, chữ số Inter đều cột. */
+@font-face{font-family:"So Inter";font-weight:100 900;font-display:swap;unicode-range:U+30-39;src:url(phong/inter.woff2) format("woff2")}
+.bt-trangchu,.bt-man{font-family:"So Inter","Be Vietnam Pro","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.bt-man :is(button,input,select,textarea,h1,h2,h3),.bt-trangchu :is(button,h2),.bt-to button{font-family:"So Inter","Be Vietnam Pro","Segoe UI",system-ui,sans-serif}
+
+.bt-the{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.bt-so{font-size:2.6rem;font-weight:800;color:var(--navy-ink);line-height:1.15;white-space:nowrap}
+.bt-so small,.bt-diem small,.bt-phan small{font-size:.5em;font-weight:600;color:var(--muted)}
+.bt-so.bt-chua{font-size:1.3rem;white-space:normal}
+.bt-tong{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;width:100%}
+.bt-phan{list-style:none;margin:0;padding:0;flex:1 1 220px;display:flex;flex-direction:column;gap:4px}
+.bt-phan li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:4px 0}
+.bt-phan small{font-size:.85em}
+.bt-khoi{width:100%}
+.bt-khoi h3{margin:0 0 8px}
+.bt-ds{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.bt-muc{border:1px solid var(--line);border-left:6px solid var(--good);border-radius:var(--r-ctl);padding:10px 12px}
+.bt-muc.bt-warn{border-left-color:var(--accent-ink)}
+.bt-muc.bt-no{border-left-color:var(--bad)}
+.bt-dong{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.bt-nhan{display:flex;flex-wrap:wrap;gap:2px 16px;min-width:0;overflow-wrap:anywhere}
+.bt-nhan>b{flex:1 1 100%;font-weight:600}
+.bt-chon{color:var(--muted);font-size:.92rem}
+.bt-chon b{color:var(--ink)}
+.bt-diem{font-size:1.25rem;font-weight:800;white-space:nowrap}
+.bt-diem small{font-size:.7em}
+.bt-nut{position:sticky;bottom:8px;width:100%;display:flex;flex-direction:column;gap:8px;padding:12px 16px;box-shadow:var(--sh-mid);z-index:5}
+.bt-nut .row{justify-content:center}
+.bt-sua{display:flex;gap:8px;align-items:center;margin-top:8px}
+.bt-sua input{width:110px}
+.bt-tm{width:100%;background:var(--navy-soft);border-radius:var(--r-ctl);padding:8px 10px;overflow-wrap:anywhere}
+.bt-tm p{margin:4px 0 0}
+.bt-form{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.bt-form textarea{width:100%;resize:vertical;font-size:1rem;padding:10px}
+
+.bt-anh{display:grid;gap:10px;width:100%;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-items:start}
+.bt-trang{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;min-height:120px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctl);color:var(--ink);font:inherit;cursor:zoom-in}
+.bt-trang img{display:block;width:100%;height:auto}
+.bt-trang:disabled{cursor:default}
+.bt-to{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:#0b0d12}
+.bt-to-thanh{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:10px;background:var(--surface)}
+.bt-to-vung{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.bt-to-vung img{display:block;width:100%;max-width:none;margin:0 auto;cursor:zoom-in}
+body.bt-khoa{overflow:hidden}
+
+/* giáo viên */
+.bt-lop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.bt-lop>b{min-width:86px}
+.bt-lop .bt-con{flex:1 1 160px}
+.bt-hai{display:grid;gap:16px;width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}
+.bt-hai .bt-anh{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));max-height:75vh;overflow:auto}
+@media (max-width:760px){.bt-hai{grid-template-columns:minmax(0,1fr)}}
+.bt-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.bt-moi{font-weight:800}
+
+.bt-man .btn[hidden]{display:none}
+.bt-cho{width:100%;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
