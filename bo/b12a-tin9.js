@@ -1,0 +1,25 @@
+/* Bộ b12a-tin9: Bài 12a. Sử dụng hàm IF. Sinh từ b12a-tin9.json; có thể sửa tay (giữ nguyên cấu trúc). */
+KHO.them({
+  ma: "b12a-tin9",
+  ten: "Bài 12a. Sử dụng hàm IF",
+  khoi: "9",
+  ky: "bai",
+  chude: [{"g":"1","ten":"Bài 12a. Sử dụng hàm IF","y":["Hàm IF dùng để kiểm tra một điều kiện và trả về một giá trị nếu điều kiện đúng, giá trị khác nếu điều kiện sai.","Cú pháp của hàm là =IF(logical_test,value_if_true,value_if_false), gồm biểu thức điều kiện và hai nhánh kết quả.","Nếu kết quả trả về là chuỗi văn bản thì phải đặt chuỗi đó trong cặp dấu nháy kép.","Có thể lồng nhiều hàm IF vào nhau để xử lí các bài toán có từ ba trường hợp phân loại trở lên."]}],
+  cau: [
+    {"id":"1","g":"1","label":"Câu 1","t":"mc","q":"Hàm IF trong phần mềm bảng tính dùng để làm gì?","o":["Sắp xếp bảng dữ liệu theo điều kiện tăng dần.","Tính tổng các ô theo một điều kiện cho trước.","Kiểm tra điều kiện và trả về kết quả tương ứng.","Đếm số lượng ô có giá trị bằng một số cụ thể."],"a":2},
+    {"id":"2","g":"1","label":"Câu 2","t":"mc","q":"Cú pháp đúng của hàm IF là gì?","o":["=IF(logical_test,value_if_true,value_if_false)","=IF(value_if_true,logical_test,value_if_false)","=IF(logical_test,value_if_false,value_if_true)","=IF(range,criteria,value_if_true)"],"a":0},
+    {"id":"3","g":"1","label":"Câu 3","t":"mc","q":"Trong hàm =IF(logical_test,value_if_true,value_if_false), tham số logical_test là gì?","o":["Giá trị trả về khi biểu thức điều kiện sai.","Biểu thức điều kiện cho kết quả đúng hoặc sai.","Giá trị trả về khi biểu thức điều kiện đúng.","Vùng dữ liệu cần tính tổng các số thỏa mãn."],"a":1},
+    {"id":"4","g":"1","label":"Câu 4","t":"mc","q":"Trong phần mềm bảng tính, phép so sánh \"khác nhau\" được viết bằng kí hiệu nào?","o":["><","<>","!=","=="],"a":1},
+    {"id":"5","g":"1","label":"Câu 5","t":"mc","q":"Khi muốn hàm IF trả về chuỗi chữ Đạt, ta phải viết giá trị đó trong công thức như thế nào?","o":["\"Đạt\"","[Đạt]","Đạt","(Đạt)"],"a":0},
+    {"id":"6","g":"1","label":"Câu 6","t":"mc","q":"Cho ô B2 có giá trị là 7.5. Công thức =IF(B2>=8,\"Giỏi\",\"Khá\") trả về kết quả nào?","o":["Giỏi","7.5","Khá","TRUE"],"a":2},
+    {"id":"7","g":"1","label":"Câu 7","t":"mc","q":"Ô C3 chứa số tiền chi tiêu là 5200, ô D3 chứa định mức là 5000. Công thức =IF(C3>D3,\"Vượt mức\",\"Ổn định\") cho kết quả gì?","o":["200","FALSE","Ổn định","Vượt mức"],"a":3},
+    {"id":"8","g":"1","label":"Câu 8","t":"mc","q":"Để phân loại một khoản chi thành 3 mức (\"Thấp\", \"Trung bình\", \"Cao\") bằng hàm IF, ta cần dùng tối thiểu bao nhiêu hàm IF lồng nhau?","o":["4 hàm IF","1 hàm IF","2 hàm IF","3 hàm IF"],"a":2},
+    {"id":"9","g":"1","label":"Câu 9","t":"mc","q":"Cho ô A1 = 10. Công thức =IF(A1>5,A1*2,A1+2) cho kết quả là bao nhiêu?","o":["20","12","5","10"],"a":0},
+    {"id":"10","g":"1","label":"Câu 10","t":"mc","q":"Quy định: nếu tỉ lệ chi tiêu (ô D2) lớn hơn 80% thì ghi \"Cảnh báo\", từ 50% đến 80% ghi \"Cân đối\", dưới 50% ghi \"Tiết kiệm\". Công thức nào sau đây đúng?","o":["=IF(D2>80%,\"Cảnh báo\",IF(D2>=50%,\"Cân đối\",\"Tiết kiệm\"))","=IF(D2<50%,\"Cảnh báo\",IF(D2<=80%,\"Cân đối\",\"Tiết kiệm\"))","=IF(D2>=80%,\"Cảnh báo\",IF(D2>=50%,\"Cân đối\",\"Tiết kiệm\"))","=IF(D2>80%,\"Cảnh báo\",IF(D2>50%,\"Cân đối\",\"Tiết kiệm\"))"],"a":0},
+    {"id":"11","g":"1","label":"Câu 11","t":"mc","q":"Cho ô B4 = 60. Kết quả của công thức =IF(B4>=80,\"Cao\",IF(B4>=50,\"Vừa\",\"Thấp\")) là gì?","o":["60","Vừa","Thấp","Cao"],"a":1},
+    {"id":"12","g":"1","label":"Câu 12","t":"mc","q":"Ô C2 ghi tổng thu nhập là 15000, ô D2 ghi tổng chi tiêu là 15000 (nghìn đồng). Công thức =IF(C2>D2,\"Có dư\",IF(C2=D2,\"Vừa đủ\",\"Thiếu hụt\")) trả về kết quả nào?","o":["Thiếu hụt","Vừa đủ","Có dư","0"],"a":1},
+    {"id":"13","g":"1","label":"Câu 13","t":"tf","q":"Lớp 9A tính tiền thưởng cho nhóm trực nhật: nếu điểm trung bình ở ô C2 từ 9 trở lên thì thưởng 50 (nghìn đồng), ngược lại thưởng 20 (nghìn đồng). Ô C2 hiện có giá trị 8.5.","o":["Công thức =IF(C2>=9,50,20) trả về kết quả là 20.","Nếu thay giá trị ô C2 thành 9 thì công thức =IF(C2>=9,50,20) trả về 50.","Các số 50 và 20 trong công thức phải đặt trong dấu nháy kép để cộng tổng sau này.","Nếu viết =IF(C2>9,50,20) thì khi C2 bằng 9 vẫn được thưởng 50."],"a":[true,true,false,false]},
+    {"id":"14","g":"1","label":"Câu 14","t":"tf","q":"Trong bảng quản lí chi tiêu, ô E2 tính tỉ lệ chi nhu cầu thiết yếu. Hà viết công thức đánh giá: =IF(E2>50%,\"Nhiều quá\",IF(E2>=40%,\"Hợp lí\",\"Ít quá\")).","o":["Khi E2 = 55%, công thức trả về \"Nhiều quá\".","Khi E2 = 50%, công thức trả về \"Hợp lí\".","Khi E2 = 35%, công thức trả về \"Hợp lí\".","Công thức trên có sử dụng kĩ thuật lồng hàm IF."],"a":[true,true,false,true]},
+    {"id":"15","g":"1","label":"Câu 15","t":"tf","q":"Bình kiểm tra số tiền tiết kiệm ở ô F2 với công thức =IF(B2-C2>0,B2-C2,0), trong đó B2 là thu nhập và C2 là chi tiêu.","o":["Khi B2 = 12 và C2 = 10, ô F2 hiển thị kết quả là 2.","Khi B2 = 8 và C2 = 9, ô F2 hiển thị kết quả là -1.","Trong hàm IF, tham số value_if_true có thể chứa một phép toán như B2-C2.","Khi B2 = 10 và C2 = 10, điều kiện B2-C2>0 là đúng."],"a":[true,false,true,false]}
+  ]
+});
