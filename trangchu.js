@@ -1,7 +1,7 @@
 /* Trang chủ: chưa đăng nhập vẫn xem được giới thiệu, số liệu tổng hợp, danh sách bài học và tóm tắt kiến thức.
    Đã đăng nhập: bài chưa làm (sắp theo hạn nộp) → bài đã làm → hồ sơ rút gọn → bảng vàng rút gọn → bài học.
    Làm bài, game, hồ sơ, bảng vàng vẫn cần đăng nhập; HS chỉ làm bài đã giao. */
-let hocKhoi = '', hocKy = '', boChon = null;
+let hocKhoi = '', boChon = null, baiChon = null, baiTab = '';
 const hoTen = ten => ten.trim().split(/\s+/).slice(-1)[0];
 const KY_ICON = { bai: '📘', gk1: '🧭', ck1: '🏁', gk2: '🧭', ck2: '🏁' };
 const KHOI_NHAN = { '8': '8', '9': '9', '8r': '8R' };
@@ -44,24 +44,23 @@ function giaoHtml() {
   ${tieuMuc('📚', 'c-green', 'Bài học')}`;
 }
 
-/* danh sách bộ câu hỏi theo khối / kỳ (từ kho học liệu), mỗi khối một màu; coGiao: chèn bài được giao (trang Bài học) */
+/* danh sách bài học theo khối (bai_hoc.js), kèm các bộ ôn tập / kiểm tra; coGiao: chèn bài được giao (trang Bài học) */
 function dsBoHtml(coGiao) {
-  const khois = Object.keys(TEN_KHOI).filter(k => KHO.ds.some(b => b.khoi === k));
-  if (!khois.includes(hocKhoi)) hocKhoi = khois.includes(ME?.khoi) ? ME.khoi : khois[0];
-  const trongKhoi = KHO.ds.filter(b => b.khoi === hocKhoi), kys = Object.keys(KHO.KY).filter(k => trongKhoi.some(b => b.ky === k));
-  if (hocKy && !kys.includes(hocKy)) hocKy = '';
-  const ds = trongKhoi.filter(b => !hocKy || b.ky === hocKy);
+  const khois = ['8', '9'];
+  if (!khois.includes(hocKhoi)) hocKhoi = ME?.khoi === '9' ? '9' : '8';
+  const on = KHO.ds.filter(b => b.khoi === hocKhoi && b.ky !== 'bai');
   return `<div class="tabs khoi" role="tablist" aria-label="Khối">${khois.map(k => `<button type="button" class="tab k-${k} ${k === hocKhoi ? 'on' : ''}" data-khoi="${k}" role="tab" aria-selected="${k === hocKhoi}"><b class="kb">${KHOI_NHAN[k]}</b>${TEN_KHOI[k]}</button>`).join('')}</div>
   ${coGiao ? giaoHtml() : ''}
-  ${kys.length > 1 ? `<div class="tabs ky">${['', ...kys].map(k => `<button type="button" class="tab ${k === hocKy ? 'on' : ''}" data-ky="${k}">${k ? KY_ICON[k] + ' ' + KHO.KY[k] : 'Mọi kỳ'}</button>`).join('')}</div>` : ''}
-  <div class="grid bo-grid" style="width:100%">${ds.map(b => `<button type="button" class="card card-link bo-card k-${b.khoi}" data-bo="${esc(b.ma)}"><span class="kb kb-lg" aria-hidden="true">${KHOI_NHAN[b.khoi]}</span>
+  <div class="bh-ds k-${hocKhoi}">${BAI_HOC.ds.filter(b => b.khoi === hocKhoi).map(b => { const n = BAI_HOC.cau(b).length;
+    return `<button type="button" class="bh-o" data-bai="${b.ma}"><span class="bh-so">${b.so}</span><span class="bh-ten">${esc(b.ten)}<small>Slide${BAI_HOC.kienThuc(b).length ? ' · Kiến thức' : ''}${n ? ' · Luyện tập ' + n + ' câu' : ''}</small></span></button>`; }).join('')}</div>
+  ${on.length ? `<h3>Ôn tập, kiểm tra</h3><div class="grid bo-grid" style="width:100%">${on.map(b => `<button type="button" class="card card-link bo-card k-${b.khoi}" data-bo="${esc(b.ma)}"><span class="kb kb-lg" aria-hidden="true">${KHOI_NHAN[b.khoi]}</span>
     <span class="bo-in"><span class="kick">${KY_ICON[b.ky]} ${esc(KHO.KY[b.ky])} · ${esc(TEN_KHOI[b.khoi])}</span><h3>${esc(b.ten)}</h3>
     <span class="muted">${b.cau.length} câu · ${(b.chude || []).length || 1} chủ đề</span>
-    <span class="bo-go">Vào ôn tập ngay →</span></span></button>`).join('') || '<p class="muted">Chưa có bài học nào.</p>'}</div>`;
+    <span class="bo-go">Vào ôn tập ngay →</span></span></button>`).join('')}</div>` : ''}`;
 }
 function noiDsBo(goc, sau) {
-  goc.querySelectorAll('[data-khoi]').forEach(b => b.onclick = () => { hocKhoi = b.dataset.khoi; hocKy = ''; sau(); });
-  goc.querySelectorAll('[data-ky]').forEach(b => b.onclick = () => { hocKy = b.dataset.ky; sau(); });
+  goc.querySelectorAll('[data-khoi]').forEach(b => b.onclick = () => { hocKhoi = b.dataset.khoi; sau(); });
+  goc.querySelectorAll('[data-bai]').forEach(b => b.onclick = () => { baiChon = b.dataset.bai; baiTab = ''; view = 'bai_hoc'; ve(); scrollTo(0, 0); });
   goc.querySelectorAll('[data-bo]').forEach(b => b.onclick = () => { boChon = b.dataset.bo; view = 'bo'; ve(); scrollTo(0, 0); });
   goc.querySelectorAll('[data-lam]').forEach(b => b.onclick = () => moBai(+b.dataset.lam));
   goc.querySelectorAll('[data-xem]').forEach(b => b.onclick = () => xemLuot(+b.dataset.xem));
@@ -155,7 +154,7 @@ VIEW.home = () => ME ? veTrangChuHS() : veCongKhai();
 
 /* ---------- bài học (kho học liệu, xem được khi chưa đăng nhập) ---------- */
 VIEW.hoc = function veHoc() {
-  $('#view').innerHTML = `<div class="stack"><span class="kick">${ME ? TEN_KHOI[ME.khoi] : 'Kho học liệu'}</span><h1>Bài học</h1><p class="lede">Chọn khối và kỳ, mở một bài để xem kiến thức cần nhớ.${ME ? '' : ' Muốn làm bài, hãy đăng nhập.'}</p></div><div id="dsBo" class="stack" style="width:100%">${dsBoHtml(true)}</div>`;
+  $('#view').innerHTML = `<div class="stack"><span class="kick">${ME ? TEN_KHOI[ME.khoi] : 'Kho học liệu'}</span><h1>Bài học</h1><p class="lede">Chọn khối, mở một bài để xem kiến thức, xem lại slide và luyện tập.${ME ? '' : ' Muốn làm bài, hãy đăng nhập.'}</p></div><div id="dsBo" class="stack" style="width:100%">${dsBoHtml(true)}</div>`;
   const lai = khungBo(true);
   if (ME && !bai) goi('bai-giao').then(r => { bai = r.bai; if (view === 'hoc') lai(); }).catch(e => { if (e.het) ve(); });   // chưa có danh sách (chưa vào trang chủ) thì tải một lần
 };
@@ -168,4 +167,32 @@ VIEW.bo = function veBo() {
   ${b.tuluan?.length ? `<h2>Tự luận</h2>${b.tuluan.map((t, i) => `<details class="card kt"><summary><b>Câu ${i + 1}.</b> ${esc(t.q)}</summary><p><b>Gợi ý trả lời:</b> ${esc(t.a)}</p></details>`).join('')}` : ''}`;
   $('#ve').onclick = () => { view = 'hoc'; ve(); scrollTo(0, 0); };
   veLuyenTap(b, $('#ltBox'));
+};
+
+/* một bài học: Kiến thức + Slide xem được không cần đăng nhập; Luyện tập (chơi trên máy, không tính điểm) cần đăng nhập */
+VIEW.bai_hoc = function veMotBai() {
+  const b = BAI_HOC.theo[baiChon]; if (!b) { view = 'hoc'; return ve(); }
+  const kt = BAI_HOC.kienThuc(b), cau = BAI_HOC.cau(b);
+  const tabs = [['kt', '📖 Kiến thức'], ['slide', '🖥️ Slide'], ['lt', '🎮 Luyện tập']];
+  if (!baiTab) baiTab = kt.length ? 'kt' : 'slide';
+  hocKhoi = b.khoi;
+  $('#view').innerHTML = `<div class="stack" style="gap:6px"><button class="linkbtn" id="ve">← Các bài học</button>
+    <div class="row k-${b.khoi}"><span class="kb kb-lg" aria-hidden="true">${b.so}</span><div class="stack" style="gap:2px"><span class="kick">${TEN_KHOI[b.khoi]} · Bài ${b.so}</span><h1>${esc(b.ten)}</h1></div></div></div>
+  <div class="bh-tabs" role="tablist">${tabs.map(([v, t]) => `<button type="button" class="chip" data-tab="${v}" role="tab" aria-pressed="${v === baiTab}" aria-selected="${v === baiTab}">${t}</button>`).join('')}</div>
+  <div id="bhNoi" class="stack" style="width:100%"></div>`;
+  $('#ve').onclick = () => { view = 'hoc'; ve(); scrollTo(0, 0); };
+  $('#view').querySelectorAll('[data-tab]').forEach(x => x.onclick = () => { baiTab = x.dataset.tab; veMotBai(); });
+  const nd = $('#bhNoi');
+  XemSlide.huy();
+  if (baiTab === 'slide') return XemSlide.ve(nd, b.slide, BAI_HOC.ten(b.ma), b.ma + '.pdf');
+  if (baiTab === 'kt') {
+    nd.innerHTML = kt.length ? kt.map(c => `<div class="card bh-kt"><h3>${esc(c.ten)}</h3><ul>${c.y.map(y => `<li>${esc(y)}</li>`).join('')}</ul></div>`).join('')
+      : '<div class="banner" style="width:100%"><b>Chưa có tóm tắt kiến thức</b>Em xem slide của bài nhé.</div>';
+    return;
+  }
+  if (!cau.length) { nd.innerHTML = '<div class="banner" style="width:100%"><b>Bài này chưa có câu hỏi luyện tập</b>Em xem slide của bài nhé.</div>'; return; }
+  if (!ME) { nd.innerHTML = '<div class="banner" style="width:100%"><b>Đăng nhập để chơi</b>Kiến thức và slide thì xem được ngay. Muốn chơi luyện tập, hãy đăng nhập.</div><button class="btn btn-primary" id="bhDn">Đăng nhập</button>'; $('#bhDn').onclick = () => { view = 'dn'; ve(); scrollTo(0, 0); }; return; }
+  nd.innerHTML = `<div class="card stack" style="width:100%"><h3>🎮 Chơi kiểu game</h3><p class="muted">${cau.length} câu của bài, có đồng hồ, điểm tốc độ và chuỗi đúng. Không nộp cho thầy/cô, không tính điểm.</p>
+    <div class="row"><button class="btn btn-primary btn-lg" id="bhChoi">Bắt đầu chơi</button></div></div>`;
+  $('#bhChoi').onclick = () => batDauTap(KHO.theo[b.bo], cau, { ten: BAI_HOC.ten(b.ma), bai: b.ma });
 };

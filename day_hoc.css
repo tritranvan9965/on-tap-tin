@@ -1,0 +1,73 @@
+/* Bài học và Dạy học: trình xem slide, danh sách bài, màn gọi học sinh trả lời. Dùng biến của design-1. */
+.sl{width:100%;display:flex;flex-direction:column;gap:10px;outline-offset:4px}
+.sl-man{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:180px;background:#fff;border:1px solid var(--line);border-radius:var(--r-box);overflow:hidden}
+.sl-man canvas{display:block;max-width:100%}
+.sl-bao{position:absolute;margin:0;padding:12px;text-align:center}
+.sl-bao[hidden]{display:none}
+.sl-thanh{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.sl-thanh .btn{margin-bottom:var(--depth,3px)}
+.sl-so{font-weight:800;min-width:76px;text-align:center}
+.sl-gian{flex:1}
+.sl:fullscreen,.sl.sl-full{background:#000;padding:0;gap:0}
+.sl.sl-full{position:fixed;inset:0;z-index:100;height:100dvh}
+.sl:fullscreen .sl-man,.sl.sl-full .sl-man{flex:1;min-height:0;background:#000;border:0;border-radius:0;cursor:pointer}
+.sl:fullscreen .sl-man canvas,.sl.sl-full .sl-man canvas{max-height:100%}
+.sl:fullscreen .sl-thanh,.sl.sl-full .sl-thanh{background:var(--surface);padding:6px 12px}
+
+/* danh sách bài học */
+.bh-ds{display:grid;gap:10px;width:100%;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.bh-o{display:flex;gap:12px;align-items:center;text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-height:64px;padding:12px 14px;background:var(--surface);
+  border:2px solid var(--line);border-left:8px solid var(--kc,var(--navy));border-radius:var(--r-box);box-shadow:0 3px 0 var(--line);transition:transform var(--t),border-color var(--t)}
+.bh-o:hover{transform:translateY(-2px);border-color:var(--kc,var(--navy))}
+.bh-o:active{transform:translateY(2px);box-shadow:none}
+.bh-so{flex:none;min-width:44px;height:44px;padding:0 6px;display:grid;place-items:center;border-radius:var(--r-box);background:var(--kc,var(--navy));color:#fff;font-weight:800}
+.bh-ten{display:flex;flex-direction:column;gap:2px;min-width:0;font-weight:700;line-height:1.35}
+.bh-ten small{font-weight:500;color:var(--muted);font-size:.85rem}
+.bh-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.bh-kt{width:100%}.bh-kt li{margin-bottom:8px}
+
+/* Dạy học: trang bài */
+.dh-khoi{width:100%}
+.dh-cot{display:grid;gap:16px;width:100%;grid-template-columns:1fr}
+.dh-hs{display:grid;gap:8px;width:100%;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}
+.dh-em{display:flex;align-items:center;gap:8px;padding:6px 8px;border:2px solid var(--line);border-radius:var(--r-box);background:var(--surface);min-height:48px}
+.dh-em.chon{border-color:var(--navy);background:var(--navy-soft)}
+.dh-em.vang{opacity:.55}
+.dh-em > button.ten{flex:1;min-width:0;display:flex;gap:8px;align-items:center;font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:4px 0;cursor:pointer;text-align:left;min-height:36px}
+.dh-em > button.ten b{flex:none;min-width:24px;color:var(--muted)}
+.dh-em > button.vg{font:inherit;font-size:.8rem;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:var(--r-ctl);cursor:pointer;padding:4px 8px;min-height:32px;flex:none}
+.dh-em.vang > button.vg{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.dh-em .pill{flex:none}
+.dh-cau-chon{display:flex;flex-direction:column;gap:6px;width:100%;max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:var(--r-box);padding:8px}
+.dh-cau-chon label{display:flex;gap:10px;align-items:flex-start;padding:6px;cursor:pointer;min-height:40px}
+.dh-cau-chon input{width:20px;height:20px;margin-top:3px;flex:none}
+
+/* Màn chiếu cho học sinh trả lời: chữ lớn, phủ cả màn hình */
+.mc{position:fixed;inset:0;z-index:60;background:var(--paper);color:var(--ink);overflow:auto;display:flex;flex-direction:column}
+.mc-dau{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px clamp(12px,3vw,32px);background:var(--base-strong);color:#fff}
+.mc-ten{font-weight:800;font-size:clamp(1.3rem,3vw,2.2rem);line-height:1.2;flex:1 1 200px;min-width:0}
+.mc-ten small{display:block;font-size:.9rem;font-weight:600;color:var(--c-sky)}
+.mc-dh{font-weight:800;font-size:clamp(1.6rem,4vw,2.8rem);min-width:2.6em;text-align:center}
+.mc-dh.low{color:#ffb100}
+.mc-dau .linkbtn{color:#fff}
+.mc-than{width:100%;max-width:1200px;margin:0 auto;padding:clamp(14px,3vw,32px);display:flex;flex-direction:column;gap:clamp(12px,2.4vh,24px)}
+.mc-hoi{margin:0;font-weight:700;font-size:clamp(1.3rem,2.9vw,2.4rem);line-height:1.35;white-space:pre-line}
+.mc-opts{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mc-than .opt{font-size:clamp(1.05rem,2.1vw,1.75rem);min-height:64px;line-height:1.35}
+.mc-yds{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;font-size:clamp(1.05rem,2vw,1.6rem)}
+.mc-yds > span:first-child{flex:1 1 320px}
+.mc-yds .opt{width:auto;min-width:110px;justify-content:center}
+.mc-than .anh{max-height:36vh}.mc-than .anh-chon{max-height:18vh;max-width:100%}
+.mc-than .table{font-size:clamp(1rem,1.8vw,1.4rem)}
+.mc-chan{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.mc-kq{font-weight:800;font-size:clamp(1.4rem,3vw,2.4rem)}
+.mc-kq.ok{color:var(--good)}.mc-kq.no{color:var(--bad)}
+.mc-giua{align-items:center;text-align:center;justify-content:center;flex:1}
+.mc-quay{font-weight:800;font-size:clamp(2.4rem,8vw,6rem);line-height:1.15;min-height:2.4em;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
+.mc-quay.xong{color:var(--navy-ink)}
+.mc-diem{font-weight:800;font-size:clamp(3rem,9vw,7rem);line-height:1}
+.mc-nhap{width:140px;font:inherit;font-size:2rem;font-weight:800;text-align:center;padding:8px;border:2px solid var(--navy);border-radius:var(--r-box);background:var(--surface);color:var(--ink)}
+@media (max-width:760px){.mc-opts{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.mc-quay.xong{animation:dhNay .5s ease}@keyframes dhNay{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:none}}}
+.topnav .tlink{white-space:nowrap}
+@media (min-width:901px) and (max-width:1180px){.topnav{margin-left:4px;gap:0}.topnav .tlink{padding-inline:6px;font-size:.83rem}.topbar-inner .brand{white-space:nowrap;flex-shrink:0;font-size:.95rem}}

@@ -8,22 +8,27 @@ const nhanh = fn => async (...a) => { try { return await fn(...a); } catch (e) {
 
 async function khoiDong() {
   ME = await Chung.khoiPhuc(); if (ME && ME.vai !== 'gv') { Chung.dangXuat(); ME = null; }
-  document.querySelectorAll('.tlink').forEach(a => a.onclick = e => { e.preventDefault(); mau = null; chuyen(a.dataset.v); document.body.classList.remove('menu-open'); });
-  $('#outBtn').onclick = () => { Chung.dangXuat(); ME = null; ve(); };
-  $('#lmBtn').onclick = async () => { tq = null; dsBai = null; maus = null; const y = scrollY; await ve(); scrollTo(0, y); toast('Đã làm mới.'); };
+  document.querySelectorAll('.tlink').forEach(a => a.onclick = e => { e.preventDefault(); mau = null; lopGiao = null; chuyen(a.dataset.v); document.body.classList.remove('menu-open'); });
+  $('#outBtn').onclick = () => { mcDong(); XemSlide.huy(); Chung.dangXuat(); ME = null; dhHS = null; dhDiem = {}; ve(); };
+  const o = dhDoc('o', null); if (o && BAI_HOC.theo[o.bai]) { dhBai = o.bai; view = 'bai1'; }   // tải lại trang giữa buổi dạy thì quay về đúng bài
+  $('#lmBtn').onclick = async () => { tq = null; dsBai = null; maus = null; dhHS = null; dhDiem = {}; const y = scrollY; await ve(); scrollTo(0, y); toast('Đã làm mới.'); };
   ve();
 }
-function chuyen(v) { view = v; ve(); scrollTo(0, 0); }
+function chuyen(v) { XemSlide.huy(); if (view === 'bai1' && v !== 'bai1') dhLuu('o', null); view = v; ve(); scrollTo(0, 0); }
 async function ve() {
   const ok = ME && !ME.doi_mk;
-  document.querySelectorAll('.tlink').forEach(a => a.classList.toggle('on', a.dataset.v === (['ct', 'sua', 'giao-lai'].includes(view) ? 'dg' : ['tao', 'suamau'].includes(view) ? 'bai' : view)));
+  document.querySelectorAll('.tlink').forEach(a => a.classList.toggle('on', a.dataset.v === (['ct', 'sua', 'giao-lai'].includes(view) ? 'dg' : ['tao', 'suamau'].includes(view) ? 'bai' : view === 'bai1' ? 'day' : view)));
   $('#nav').hidden = !ok; $('#menuBtn').hidden = !ok; $('#outBtn').hidden = !ME;
-  $('#lmBtn').hidden = !ok || !['tq', 'bai', 'dg', 'ct', 'hs'].includes(view);   // màn có dữ liệu; màn nhập liệu thì không (tránh mất chữ đang gõ)
+  $('#lmBtn').hidden = !ok || !['tq', 'bai', 'dg', 'ct', 'hs', 'diem'].includes(view);   // màn có dữ liệu; màn nhập liệu thì không (tránh mất chữ đang gõ)
   if (!ME) return Chung.veDangNhap($('#view'), { kick: 'Giáo viên', tieuDe: 'Trang giáo viên', mota: 'Giao bài, xem kết quả ôn tập và bài học.', nhanTk: 'Tên đăng nhập giáo viên', vai: 'gv' }, n => { ME = n; view = 'tq'; ve(); });
+  XemSlide.huy();
   if (ME.doi_mk) return Chung.veDoiMk($('#view'), true, () => { ME.doi_mk = false; ve(); });
   await nhanh(async () => { tq ||= await goi('gv/tong-quan'); })();
   if (!tq) return;
   if (view === 'tq') return veTongQuan();
+  if (view === 'day') return veDayHoc();
+  if (view === 'bai1') return veMotBaiGV();
+  if (view === 'diem') return veDiemLop();
   if (view === 'bai') return veBaiMau();
   if (view === 'tao' || view === 'suamau') return veFormMau(view);
   if (view === 'moi' || view === 'sua' || view === 'giao-lai') return veGiao(view);
@@ -169,7 +174,7 @@ function veFormMau(che) {   // che: 'tao' | 'suamau'
 /* ---------- giao bài: chọn bài có sẵn + lớp nhận + hạn + số lượt + cách tính ---------- */
 async function veGiao(che) {   // che: 'moi' | 'giao-lai' (cùng nội dung với bài đã giao) | 'sua' (sửa bài đã giao)
   if (che === 'moi') { await nhanh(async () => { maus = (await goi('gv/bai-mau')).bai; })(); if (!maus) return; }
-  const goc = che === 'moi' ? null : mau, g = goc || { so_lan: 0, han: Date.now() + 3 * 864e5, cach_tinh: 'cao', dich: { lop: [], khoi: [], hs: [] } };
+  const goc = che === 'moi' ? null : mau, g = goc || { so_lan: 0, han: Date.now() + 3 * 864e5, cach_tinh: 'cao', dich: { lop: lopGiao ? [lopGiao] : [], khoi: [], hs: [] } };
   const tieu = che === 'sua' ? 'Sửa bài đã giao' : che === 'giao-lai' ? 'Giao lại bài' : 'Giao bài';
   const dtl = t => { if (!t) return ''; const d = new Date(t - new Date(t).getTimezoneOffset() * 6e4); return d.toISOString().slice(0, 16); };
   const hsChon = new Map((g.dich.hs || []).map(id => [id, '#' + id]));
