@@ -29,12 +29,17 @@ const BaiThi = (() => {
     const d = document.createElement('div'); d.className = 'bt-to'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Ảnh bài làm phóng to');
     d.innerHTML = `<div class="bt-to-thanh"><button type="button" class="btn btn-ghost btn-sm" data-z="-1" aria-label="Thu nhỏ">−</button><button type="button" class="btn btn-ghost btn-sm" data-z="1" aria-label="Phóng to">+</button>
       <button type="button" class="btn btn-primary btn-sm" data-dong>Đóng</button></div><div class="bt-to-vung"><img alt="Trang bài làm"></div>`;
-    const img = d.querySelector('img'); let z = 1; img.src = src;
-    const ve = () => { img.style.width = z * 100 + '%'; };
-    d.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { z = Math.max(1, Math.min(4, z + 0.5 * +b.dataset.z)); ve(); });
+    const img = d.querySelector('img'), vung = d.querySelector('.bt-to-vung'); let z = 1;
+    // z = 1: thấy trọn trang (vừa chiều dọc; màn hẹp hơn trang thì vừa chiều ngang)
+    const vua = () => Math.min(vung.clientWidth, vung.clientHeight * (img.naturalWidth / img.naturalHeight || 0.71));
+    const ve = () => { const v = vua(); if (v) img.style.width = Math.floor(v * z) + 'px'; };
+    const dat = moi => { z = Math.max(0.4, Math.min(moi, 4 * vung.clientWidth / vua())); ve(); };
+    img.onload = ve; img.src = src;
+    d.querySelectorAll('[data-z]').forEach(b => b.onclick = () => dat(+b.dataset.z > 0 ? z * 1.3 : z / 1.3));
     d.querySelector('[data-dong]').onclick = dongAnh;
-    img.onclick = () => { z = z >= 2.5 ? 1 : z + 1; ve(); };
+    img.onclick = () => dat(z < 1 ? 1 : z >= 2.5 ? 1 : z + 1);
     document.body.appendChild(d); document.body.classList.add('bt-khoa'); d.querySelector('[data-dong]').focus();
+    new ResizeObserver(ve).observe(vung);   // xoay điện thoại / đổi cỡ cửa sổ thì tính lại
   }
   function dongAnh() { document.querySelectorAll('.bt-to').forEach(x => x.remove()); document.body.classList.remove('bt-khoa'); }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') dongAnh(); });
