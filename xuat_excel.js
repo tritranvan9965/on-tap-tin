@@ -190,7 +190,7 @@ const XuatExcel = (() => {
       const khoi = new Set(tq.lop.filter(l => st.lop.has(l.lop)).map(l => l.khoi));
       return nguon.filter(b => (b.dich.lop || []).some(l => st.lop.has(l)) || (b.dich.khoi || []).some(k => khoi.has(k)) || ((b.dich.hs || []).length && khoi.has(b.khoi)));
     };
-    const cacNguon = () => [...(st.lopDiem ? [{ ma: 'lop', ten: 'Điểm trên lớp', moi: 'Trên lớp (web)' }] : []), ...baiCuaLop().filter(b => st.bai.has(b.id)).map(b => ({ ma: 'b' + b.id, id: b.id, ten: b.tieu_de, moi: b.tieu_de.slice(0, 60) }))];
+    const cacNguon = () => [...(st.lopDiem ? [{ ma: 'lop', ten: 'Điểm chuyên cần', moi: 'Chuyên cần (web)' }] : []), ...baiCuaLop().filter(b => st.bai.has(b.id)).map(b => ({ ma: 'b' + b.id, id: b.id, ten: b.tieu_de, moi: b.tieu_de.slice(0, 60) }))];
     function veThan() {
       const bais = baiCuaLop(), ng = cacNguon();
       than.innerHTML = `
@@ -199,7 +199,7 @@ const XuatExcel = (() => {
         <div class="chon-lop">${lops.map(l => `<label><input type="checkbox" data-lop value="${esc(l)}" ${st.lop.has(l) ? 'checked' : ''}> ${esc(l)}</label>`).join('')}</div></div>
       ${!st.lop.size ? '' : `
       <div class="field" style="margin:0"><label>2. Nguồn điểm</label>
-        <div class="chon-lop"><label><input type="checkbox" id="xeLopDiem" ${st.lopDiem ? 'checked' : ''}> Điểm trên lớp</label></div>
+        <div class="chon-lop"><label><input type="checkbox" id="xeLopDiem" ${st.lopDiem ? 'checked' : ''}> Điểm chuyên cần</label></div>
         ${st.lopDiem ? `<div class="row"><select id="xeKieu" class="input" style="width:auto" aria-label="Cách tính"><option value="tb" ${st.kieu === 'tb' ? 'selected' : ''}>Trung bình các lần</option><option value="cao" ${st.kieu === 'cao' ? 'selected' : ''}>Lần cao nhất</option></select>
           <label class="muted">Từ ngày <input type="date" id="xeTu" class="input" style="width:auto" value="${st.tu}"></label><label class="muted">đến <input type="date" id="xeDen" class="input" style="width:auto" value="${st.den}"></label></div>` : ''}
         <span class="muted">Bài đã giao:</span><div class="chon-lop">${bais.map(b => `<label><input type="checkbox" data-bai value="${b.id}" ${st.bai.has(b.id) ? 'checked' : ''}> ${esc(b.tieu_de)} <span class="muted">(${new Date(b.tao_luc).toLocaleDateString('vi-VN')})</span></label>`).join('') || '<span class="muted">Các lớp này chưa được giao bài nào.</span>'}</div></div>

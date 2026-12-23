@@ -6,18 +6,19 @@ let ME = null, view = 'tq', kyLoc = '', tq = null, dsBai = null, ct = null, mau 
 const tenKy = bo => KHO.KY[KHO.theo[bo]?.ky] || '';
 const nhanh = fn => async (...a) => { try { return await fn(...a); } catch (e) { if (e.het) return ve(); toast(e.message); } };
 
+const MAN_BAI = ['bai1', 'luyen', 'goihs'];   // ba màn trong một bài của Dạy học
 async function khoiDong() {
   ME = await Chung.khoiPhuc(); if (ME && ME.vai !== 'gv') { Chung.dangXuat(); ME = null; }
   document.querySelectorAll('.tlink').forEach(a => a.onclick = e => { e.preventDefault(); mau = null; lopGiao = null; chuyen(a.dataset.v); document.body.classList.remove('menu-open'); });
   $('#outBtn').onclick = () => { mcDong(); XemSlide.huy(); Chung.dangXuat(); ME = null; dhHS = null; dhDiem = {}; ve(); };
-  const o = dhDoc('o', null); if (o && BAI_HOC.theo[o.bai]) { dhBai = o.bai; view = 'bai1'; }   // tải lại trang giữa buổi dạy thì quay về đúng bài
+  const o = dhDoc('o', null); if (o && BAI_HOC.theo[o.bai]) { dhBai = o.bai; view = ['luyen', 'goihs'].includes(o.v) ? o.v : 'bai1'; }   // tải lại trang giữa buổi dạy thì quay về đúng bài
   $('#lmBtn').onclick = async () => { tq = null; dsBai = null; maus = null; dhHS = null; dhDiem = {}; const y = scrollY; await ve(); scrollTo(0, y); toast('Đã làm mới.'); };
   ve();
 }
-function chuyen(v) { XemSlide.huy(); if (view === 'bai1' && v !== 'bai1') dhLuu('o', null); view = v; ve(); scrollTo(0, 0); }
+function chuyen(v) { XemSlide.huy(); if (MAN_BAI.includes(view) && !MAN_BAI.includes(v)) dhLuu('o', null); view = v; ve(); scrollTo(0, 0); }
 async function ve() {
   const ok = ME && !ME.doi_mk;
-  document.querySelectorAll('.tlink').forEach(a => a.classList.toggle('on', a.dataset.v === (['ct', 'sua', 'giao-lai'].includes(view) ? 'dg' : ['tao', 'suamau'].includes(view) ? 'bai' : view === 'bai1' ? 'day' : view)));
+  document.querySelectorAll('.tlink').forEach(a => a.classList.toggle('on', a.dataset.v === (['ct', 'sua', 'giao-lai'].includes(view) ? 'dg' : ['tao', 'suamau'].includes(view) ? 'bai' : MAN_BAI.includes(view) ? 'day' : view)));
   $('#nav').hidden = !ok; $('#menuBtn').hidden = !ok; $('#outBtn').hidden = !ME;
   $('#lmBtn').hidden = !ok || !['tq', 'bai', 'dg', 'ct', 'hs', 'diem'].includes(view);   // màn có dữ liệu; màn nhập liệu thì không (tránh mất chữ đang gõ)
   if (!ME) return Chung.veDangNhap($('#view'), { kick: 'Giáo viên', tieuDe: 'Trang giáo viên', mota: 'Giao bài, xem kết quả ôn tập và bài học.', nhanTk: 'Tên đăng nhập giáo viên', vai: 'gv' }, n => { ME = n; view = 'tq'; ve(); });
@@ -28,6 +29,8 @@ async function ve() {
   if (view === 'tq') return veTongQuan();
   if (view === 'day') return veDayHoc();
   if (view === 'bai1') return veMotBaiGV();
+  if (view === 'luyen') return veLuyenTap();
+  if (view === 'goihs') return veGoiHS();
   if (view === 'diem') return veDiemLop();
   if (view === 'tra') return TraBai.man();
   if (view === 'bai') return veBaiMau();
