@@ -320,3 +320,9 @@ body{font-family:var(--phong); font-variant-numeric:tabular-nums}
 .kq-so > div{display:flex;flex-direction:column;gap:4px}
 .card-dark .kq-chan{margin:0;font-size:13px;color:#b5cefb}
 @media (max-width:640px){.kq-ten{font-size:22px}.kq-anh .diem{font-size:44px}}
+
+/* Chọn tên khi vào nhanh: cột STT + họ tên, đọc từ trên xuống rồi sang cột kế */
+.cn-ds{columns:2 260px;column-gap:8px;width:100%}
+.cn-ds > button{display:flex;width:100%;gap:10px;align-items:center;justify-content:flex-start;text-align:left;margin:0 0 8px;break-inside:avoid}
+.cn-ds > button b{flex:none;min-width:2.2em;text-align:right;color:var(--muted)}
+.cn-ds > button span{min-width:0;overflow-wrap:anywhere}

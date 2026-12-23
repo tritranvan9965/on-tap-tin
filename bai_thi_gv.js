@@ -76,8 +76,8 @@ const TraBai = (() => {
     const veBang = () => {
       const cungLop = dsHS.filter(h => !locLop || h.lop === locLop), ds = cungLop.filter(h => !locTT || h.trang_thai === locTT);
       $('#tbBang').innerHTML = `<div class="row">${Object.keys(BaiThi.TRANG_THAI).map(k => `<span>${BaiThi.ttHtml(k)} <b>${cungLop.filter(h => h.trang_thai === k).length}</b></span>`).join('')}</div>
-        <div class="table-wrap" style="width:100%"><table class="table bang-gv"><thead><tr><th>Lớp</th><th>Họ và tên</th><th>Kì thi</th><th>Điểm</th><th>Trạng thái</th><th></th></tr></thead><tbody>
-        ${ds.map(h => `<tr><td>${esc(h.lop)}</td><td>${esc(h.ten)}</td><td>${esc(h.ten_ky)}</td><td class="num"><b>${h.tong == null ? 'chưa chấm đủ' : d(h.tong)}</b></td><td>${BaiThi.ttHtml(h.trang_thai)}${h.da_giai_quyet && h.trang_thai !== 'tm' ? ' <span class="muted">đã giải quyết thắc mắc</span>' : ''}</td><td><button type="button" class="btn ${h.trang_thai === 'tm' ? 'btn-primary' : 'btn-ghost'} btn-sm"${hoi(h)}>Xem bài</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Không có em nào.</td></tr>'}</tbody></table></div>`;
+        <div class="table-wrap" style="width:100%"><table class="table bang-gv"><thead><tr><th>Lớp</th><th>STT</th><th>Họ và tên</th><th>Kì thi</th><th>Điểm</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+        ${ds.map(h => `<tr><td>${esc(h.lop)}</td><td class="num">${h.stt ?? '–'}</td><td>${esc(h.ten)}</td><td>${esc(h.ten_ky)}</td><td class="num"><b>${h.tong == null ? 'chưa chấm đủ' : d(h.tong)}</b></td><td>${BaiThi.ttHtml(h.trang_thai)}${h.da_giai_quyet && h.trang_thai !== 'tm' ? ' <span class="muted">đã giải quyết thắc mắc</span>' : ''}</td><td><button type="button" class="btn ${h.trang_thai === 'tm' ? 'btn-primary' : 'btn-ghost'} btn-sm"${hoi(h)}>Xem bài</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Không có em nào.</td></tr>'}</tbody></table></div>`;
       $('#tbBang').querySelectorAll('[data-hs]').forEach(b => b.onclick = () => { xemEm = { hs_id: +b.dataset.hs, ky: b.dataset.ky }; man(); scrollTo(0, 0); });
     };
     $('#tbLop').onchange = e => { locLop = e.target.value; veBang(); };

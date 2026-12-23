@@ -241,7 +241,7 @@ async function veGiao(che) {   // che: 'moi' | 'giao-lai' (cùng nội dung vớ
 async function veChiTiet() {
   $('#view').innerHTML = '<p class="muted">Đang tải kết quả…</p>';
   let d; await nhanh(async () => { d = await goi(`gv/bai-giao/${ct.id}/ket-qua`); })(); if (!d) return chuyen('dg');
-  const b = d.bai, hs = d.hs, lops = [...new Set(hs.map(h => h.lop))].sort();
+  const b = d.bai, hs = Chung.sapHS(d.hs), lops = [...new Set(hs.map(h => h.lop))];
   const loc = ct.loc || '', hien = hs.filter(h => !loc || h.lop === loc);
   const dem = t => hien.filter(h => h.trang_thai === t).length, dd = hien.filter(h => h.diem != null);
   const tb = dd.length ? dd.reduce((a, h) => a + h.diem, 0) / dd.length : null;
@@ -255,8 +255,8 @@ async function veChiTiet() {
   <div class="thanh-cong-cu"><select id="loc" class="input"><option value="">Tất cả lớp</option>${lops.map(l => `<option ${l === loc ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
     <button class="btn btn-ghost btn-sm" id="chonChua">Chọn HS chưa nộp</button><button class="btn btn-ghost btn-sm" id="chonThap">Chọn HS dưới 5 điểm</button>
     <button class="btn btn-primary btn-sm" id="them">Cho làm lại / gia hạn (+1 lượt) cho HS đã chọn</button></div>
-  <div class="table-wrap" style="width:100%"><table class="table bang-gv"><thead><tr><th><input type="checkbox" id="chonHet" aria-label="Chọn tất cả học sinh" title="Chọn / bỏ chọn tất cả"></th><th>Lớp</th><th>Họ và tên</th><th>Trạng thái</th><th>Số lần</th><th>Điểm (thang 10)</th><th>Điểm game</th><th>Các lần</th><th>Nộp lúc</th></tr></thead><tbody>
-  ${hien.map(h => `<tr><td><input type="checkbox" data-hs="${h.id}" aria-label="Chọn ${esc(h.ten)}"></td><td>${esc(h.lop)}</td><td>${esc(h.ten)}</td>
+  <div class="table-wrap" style="width:100%"><table class="table bang-gv"><thead><tr><th><input type="checkbox" id="chonHet" aria-label="Chọn tất cả học sinh" title="Chọn / bỏ chọn tất cả"></th><th>Lớp</th><th>STT</th><th>Họ và tên</th><th>Trạng thái</th><th>Số lần</th><th>Điểm (thang 10)</th><th>Điểm game</th><th>Các lần</th><th>Nộp lúc</th></tr></thead><tbody>
+  ${hien.map(h => `<tr><td><input type="checkbox" data-hs="${h.id}" aria-label="Chọn ${esc(h.ten)}"></td><td>${esc(h.lop)}</td><td class="num">${h.stt ?? '–'}</td><td>${esc(h.ten)}</td>
     <td><span class="pill ${h.trang_thai === 'da_nop' ? 'ok' : h.trang_thai === 'dang_lam' ? 'warn' : ''}">${TT[h.trang_thai]}</span>${h.tre ? ' <span class="pill warn">trễ</span>' : ''}${h.them ? ` <span class="pill">+${h.them} lượt</span>` : ''}</td>
     <td class="num">${h.so_lan}</td><td class="num"><b>${so(h.diem)}</b></td><td class="num">${h.diem_game == null ? '–' : so(h.diem_game)}</td><td class="num">${h.diem_cac_lan.map(so).join(' · ') || '–'}</td><td class="num">${gio(h.nop_luc)}</td></tr>`).join('') || '<tr><td colspan="9" class="muted">Chưa có HS nào nhận bài này.</td></tr>'}</tbody></table></div>
   <h2>Câu sai nhiều</h2>
@@ -275,8 +275,8 @@ async function veChiTiet() {
     hop('Cho làm lại', `<p>Cộng thêm <b>1 lượt làm</b> cho ${ids.length} học sinh đã chọn. HS có lượt thêm cũng làm được dù đã quá hạn. Các lần làm cũ vẫn giữ nguyên.</p>`, 'Cho làm lại', async () => { await goi(`gv/bai-giao/${ct.id}/them-luot`, { hs: ids, them: 1 }); toast('Đã cho thêm lượt.'); veChiTiet(); });
   };
   $('#csv').onclick = () => Chung.taiCsv(`diem-${b.tieu_de.replace(/[^\p{L}\p{N}]+/gu, '-')}.csv`, [
-    ['Lớp', 'Họ và tên', 'Tên đăng nhập', 'Trạng thái', 'Số lần làm', 'Điểm thang 10 (theo cách tính)', 'Điểm game (lần được tính)', 'Điểm game cao nhất', 'Điểm cao nhất', 'Điểm lần cuối', 'Điểm các lần', 'Nộp lúc', 'Có nộp trễ', 'Lượt thêm'],
-    ...hien.map(h => [h.lop, h.ten, h.tk, TT[h.trang_thai], h.so_lan, h.diem ?? '', h.diem_game ?? '', h.game_cao ?? '', h.cao ?? '', h.cuoi ?? '', h.diem_cac_lan.map(so).join(' | '), h.nop_luc ? new Date(h.nop_luc).toLocaleString('vi-VN') : '', h.tre ? 'có' : '', h.them || ''])]);
+    ['Lớp', 'STT', 'Họ và tên', 'Tên đăng nhập', 'Trạng thái', 'Số lần làm', 'Điểm thang 10 (theo cách tính)', 'Điểm game (lần được tính)', 'Điểm game cao nhất', 'Điểm cao nhất', 'Điểm lần cuối', 'Điểm các lần', 'Nộp lúc', 'Có nộp trễ', 'Lượt thêm'],
+    ...hien.map(h => [h.lop, h.stt ?? '', h.ten, h.tk, TT[h.trang_thai], h.so_lan, h.diem ?? '', h.diem_game ?? '', h.game_cao ?? '', h.cao ?? '', h.cuoi ?? '', h.diem_cac_lan.map(so).join(' | '), h.nop_luc ? new Date(h.nop_luc).toLocaleString('vi-VN') : '', h.tre ? 'có' : '', h.them || ''])]);
   const goc = (await goi('gv/bai-giao')).bai.find(x => x.id === ct.id);
   const lay = x => ({ id: x.id, goc: x.tieu_de, tieu_de: x.tieu_de, bo: x.bo, nhom: x.nhom, so_cau: x.so_cau, so_ds: x.so_ds, giay: x.giay, giay_tf: x.giay_tf, khong_gio: x.khong_gio, so_lan: x.so_lan, han: x.han, cach_tinh: x.cach_tinh, dich: x.dich });
   $('#gl').onclick = () => { mau = { ...lay(goc), tieu_de: goc.tieu_de + ' (giao lại)', han: Date.now() + 3 * 864e5, dich: { lop: [], khoi: [], hs: [] } }; chuyen('giao-lai'); };
@@ -289,7 +289,8 @@ async function veChiTiet() {
 async function veHocSinh() {
   $('#view').innerHTML = '<div class="stack"><span class="kick">Quản lí</span><h1>Học sinh</h1></div><p class="muted">Đang tải…</p>';
   let ds; await nhanh(async () => { ds = (await goi('gv/hoc-sinh')).hs; })(); if (!ds) return;
-  const lops = [...new Set(ds.map(h => h.lop))].sort(), st = { lop: '', t: '' };
+  ds = Chung.sapHS(ds);
+  const lops = [...new Set(ds.map(h => h.lop))], st = { lop: '', t: '' };
   $('#view').innerHTML = `<div class="stack"><span class="kick">Quản lí</span><h1>Học sinh (${ds.length})</h1></div>
   <div class="thanh-cong-cu"><select id="l" class="input"><option value="">Chọn lớp…</option>${lops.map(l => `<option>${esc(l)}</option>`).join('')}</select><input id="t" class="input" placeholder="Tìm theo tên / tên đăng nhập"></div>
   <p class="muted">Chọn lớp hoặc gõ tên để xem.${ME.qtv ? ' "Đặt lại mật khẩu" đưa mật khẩu về ngày sinh (ddmmyyyy), HS sẽ phải đặt mật khẩu mới ở lần vào sau.' : ''} "Đề cương" là bộ câu HS làm: chuyển HS hòa nhập sang Tin 8 rút gọn ở đây.</p>
@@ -297,10 +298,10 @@ async function veHocSinh() {
   const ve2 = () => {
     const t = st.t.toLowerCase(), r = ds.filter(h => (!st.lop || h.lop === st.lop) && (!t || (h.ten + ' ' + h.tk).toLowerCase().includes(t)));
     if (!st.lop && t.length < 2) return $('#kq').innerHTML = '';
-    $('#kq').innerHTML = `<div class="table-wrap"><table class="table bang-gv"><thead><tr><th>Lớp</th><th>Họ và tên</th><th>Tên đăng nhập</th><th>Đề cương</th><th>Mật khẩu</th><th></th></tr></thead><tbody>
-    ${r.slice(0, 200).map(h => `<tr><td>${esc(h.lop)}</td><td>${esc(h.ten)}</td><td>${esc(h.tk)}</td>
+    $('#kq').innerHTML = `<div class="table-wrap"><table class="table bang-gv"><thead><tr><th>Lớp</th><th>STT</th><th>Họ và tên</th><th>Tên đăng nhập</th><th>Đề cương</th><th>Mật khẩu</th><th></th></tr></thead><tbody>
+    ${r.slice(0, 200).map(h => `<tr><td>${esc(h.lop)}</td><td class="num">${h.stt ?? '–'}</td><td>${esc(h.ten)}</td><td>${esc(h.tk)}</td>
       <td><select class="input" data-k="${h.id}" style="min-height:36px">${Object.entries(TEN_KHOI).map(([k, v]) => `<option value="${k}" ${h.khoi === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
-      <td>${h.da_doi ? '<span class="pill ok">đã tự đặt</span>' : '<span class="pill">mặc định</span>'}</td><td>${ME.qtv ? `<button class="btn btn-ghost btn-sm" data-r="${h.id}" data-ten="${esc(h.ten)}">Đặt lại mật khẩu</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Không thấy.</td></tr>'}</tbody></table></div>${r.length > 200 ? '<p class="muted">Chỉ hiện 200 HS đầu, hãy lọc thêm.</p>' : ''}`;
+      <td>${h.da_doi ? '<span class="pill ok">đã tự đặt</span>' : '<span class="pill">mặc định</span>'}</td><td>${ME.qtv ? `<button class="btn btn-ghost btn-sm" data-r="${h.id}" data-ten="${esc(h.ten)}">Đặt lại mật khẩu</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">Không thấy.</td></tr>'}</tbody></table></div>${r.length > 200 ? '<p class="muted">Chỉ hiện 200 HS đầu, hãy lọc thêm.</p>' : ''}`;
     document.querySelectorAll('[data-k]').forEach(s => s.onchange = nhanh(async () => { await goi(`gv/hoc-sinh/${s.dataset.k}/khoi`, { khoi: s.value }); ds.find(h => h.id === +s.dataset.k).khoi = s.value; tq = null; toast('Đã đổi đề cương.'); }));
     document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => hop('Đặt lại mật khẩu', `<p>Đưa mật khẩu của <b>${esc(b.dataset.ten)}</b> về ngày sinh (ddmmyyyy)?</p>`, 'Đặt lại', async () => { await goi(`gv/hoc-sinh/${b.dataset.r}/dat-lai-mk`, {}); ds.find(h => h.id === +b.dataset.r).da_doi = 0; toast('Đã đặt lại.'); ve2(); }));
   };

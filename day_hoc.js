@@ -6,7 +6,6 @@ let mcDem = 0, mcHen = 0;
 
 const dhLuu = (k, v) => Chung.luu('dh:' + k, v), dhDoc = (k, d) => Chung.doc('dh:' + k, d);
 const homNay = () => { const d = new Date(), h = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${h(d.getMonth() + 1)}-${h(d.getDate())}`; };
-const tenGoi = t => { const w = t.trim().split(/\s+/); return w[w.length - 1] + ' ' + t; };   // sắp theo tên gọi (từ cuối)
 const soDiem = n => Number(n).toLocaleString('vi-VN', { maximumFractionDigits: 1 });
 const ngauNhien = n => Math.floor(Math.random() * n);
 
@@ -23,7 +22,7 @@ function cauCuaBo(bo) {   // bộ của bài thì chỉ lấy đúng chủ đề
   return bo === bai.bo ? BAI_HOC.cau(bai) : KHO.theo[bo]?.cau || [];
 }
 const lopCuaKhoi = k => [...new Set(tq.lop.filter(l => l.khoi === k || (k === '8' && l.khoi === '8r')).map(l => l.lop))].sort((a, b) => a.localeCompare(b, 'vi', { numeric: true }));
-const dsLop = lop => dhHS.filter(h => h.lop === lop).sort((a, b) => tenGoi(a.ten).localeCompare(tenGoi(b.ten), 'vi'));
+const dsLop = lop => Chung.sapHS(dhHS.filter(h => h.lop === lop));   // theo STT trong DS HS NTT
 async function napDiem(lop) { dhDiem[lop] = (await goi('gv/diem-lop?lop=' + encodeURIComponent(lop))).diem; return dhDiem[lop]; }
 
 /* ---------- chọn khối, chọn bài ---------- */
@@ -94,7 +93,7 @@ function veBaiTap() {
     </div>
     <p class="muted" style="margin:0">Bấm vào tên để chọn tay; bấm "Vắng" để loại em đó khỏi buổi.</p>
     <div class="dh-hs">${ds.map((h, i) => `<div class="dh-em ${dhChon.has(h.id) ? 'chon' : ''} ${vang.has(h.id) ? 'vang' : ''}">
-      <button type="button" class="ten" data-em="${h.id}" aria-pressed="${dhChon.has(h.id)}" ${vang.has(h.id) ? 'disabled' : ''}><b class="num">${i + 1}</b><span>${esc(h.ten)}</span></button>
+      <button type="button" class="ten" data-em="${h.id}" aria-pressed="${dhChon.has(h.id)}" ${vang.has(h.id) ? 'disabled' : ''}><b class="num">${h.stt ?? '–'}</b><span>${esc(h.ten)}</span></button>
       ${diem[h.id] ? `<span class="pill ok num" title="Điểm trên lớp">${diem[h.id].map(soDiem).slice(0, 2).join(' · ')}</span>` : daGoi.has(h.id) ? '<span class="pill">đã gọi</span>' : ''}
       <button type="button" class="vg" data-vang="${h.id}" aria-pressed="${vang.has(h.id)}">Vắng</button></div>`).join('')}</div>`}
   </div>`;
@@ -114,7 +113,7 @@ function veBaiTap() {
   $('#dh1').onclick = () => goiNgauNhien(1);
   $('#dhNn').onclick = () => goiNgauNhien(Math.max(2, Math.min(20, Math.round(+$('#dhN').value) || 2)));
   $('#dhGoiStt').onclick = () => {
-    const so = $('#dhStt').value.split(/[^\d]+/).filter(Boolean).map(Number), em = so.map(n => ds[n - 1]).filter(Boolean);
+    const so = $('#dhStt').value.split(/[^\d]+/).filter(Boolean).map(Number), em = so.map(n => ds.find(h => h.stt === n)).filter(Boolean);
     if (!em.length || em.length !== so.length) return toast('Số thứ tự từ 1 đến ' + ds.length + '.');
     const v = em.find(h => vang.has(h.id)); if (v) return toast(v.ten + ' đang được đánh dấu vắng.');
     goiEm(em.map(h => h.id), false);
@@ -309,8 +308,8 @@ async function veBangDiemLop() {
   const q = new URLSearchParams({ lop: locDiem.lop, tu: msTuNgay(locDiem.tu), den: msDenNgay(locDiem.den) });
   let ds; await nhanh(async () => { ds = (await goi('gv/diem-lop?' + q)).diem; })(); if (!ds || !box.isConnected) return;
   const gioNgay = t => new Date(t).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  box.innerHTML = ds.length ? `<div class="table-wrap" style="width:100%"><table class="table bang-gv"><thead><tr><th>Thời điểm</th><th>Họ và tên</th><th>Bài</th><th>Đúng</th><th>Điểm</th><th></th></tr></thead><tbody>
-    ${ds.map(d => `<tr><td class="num">${gioNgay(d.luc)}</td><td>${esc(d.ten)}</td><td class="rong">${esc(BAI_HOC.ten(d.bai))}</td><td class="num">${d.so_dung}/${d.so_cau}</td>
+  box.innerHTML = ds.length ? `<div class="table-wrap" style="width:100%"><table class="table bang-gv"><thead><tr><th>STT</th><th>Họ và tên</th><th>Thời điểm</th><th>Bài</th><th>Đúng</th><th>Điểm</th><th></th></tr></thead><tbody>
+    ${Chung.sapHS(ds).map(d => `<tr><td class="num">${d.stt ?? '–'}</td><td>${esc(d.ten)}</td><td class="num">${gioNgay(d.luc)}</td><td class="rong">${esc(BAI_HOC.ten(d.bai))}</td><td class="num">${d.so_dung}/${d.so_cau}</td>
       <td><input class="input num" type="number" min="0" max="10" step="0.1" value="${d.diem}" data-sua="${d.id}" aria-label="Điểm của ${esc(d.ten)}" style="width:84px;min-height:36px"></td>
       <td><button type="button" class="btn btn-ghost btn-sm" data-xoa="${d.id}">Xoá</button></td></tr>`).join('')}</tbody></table></div>`
     : '<p class="muted">Chưa có điểm nào.</p>';
