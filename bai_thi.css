@@ -44,14 +44,34 @@
 body.bt-khoa{overflow:hidden}
 
 /* giáo viên */
-.bt-lop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.bt-lop>b{min-width:86px}
-.bt-lop .bt-con{flex:1 1 160px}
+.bt-man .bt-ve{align-self:flex-start;min-height:44px}
+.bt-cho-tl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;width:100%}
+.bt-bai{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;width:100%}
+.bt-bai-chu{gap:6px;flex:1 1 240px;align-items:flex-start;min-width:0}
+.bt-bai-chu h3{margin:0}
+.bt-tien{width:100%;height:10px;accent-color:var(--navy-fill)}
+.bt-xem{display:flex;gap:8px;align-items:center;justify-content:flex-start}
+.bt-xem .input{width:auto}
+.bt-con{display:inline-block;min-width:3.2em}
+.bt-luot{display:flex;gap:12px;align-items:center;justify-content:center;width:100%}
+.bt-luot .btn{min-width:96px;min-height:44px}
+/* điện thoại: mỗi lớp / mỗi em thành một khối, khỏi cuộn ngang */
+@media (max-width:640px){
+  .bt-man .bt-bang-lop thead,.bt-man .bt-bang-hs thead{display:none}
+  .bt-bang-lop,.bt-bang-lop tbody,.bt-bang-hs,.bt-bang-hs tbody{display:block;width:100%}
+  .bt-bang-lop tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:12px 8px;border-bottom:1px solid var(--line)}
+  .bt-man .bt-bang-lop td,.bt-man .bt-bang-hs td{display:block;border:0;padding:2px 0;white-space:normal}
+  .bt-bang-lop td[data-l]{text-align:center}
+  .bt-bang-lop td[data-l]::before{content:attr(data-l);display:block;font-size:.75rem;color:var(--muted)}
+  .bt-bang-lop .bt-o-lop,.bt-bang-lop .bt-o-xem{grid-column:1/-1}
+  .bt-bang-hs tr{display:grid;grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"stt ten diem" ". tt nut";gap:4px 8px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line)}
+  .bt-bang-hs .bt-o-stt{grid-area:stt}.bt-bang-hs .bt-o-ten{grid-area:ten}.bt-bang-hs .bt-o-diem{grid-area:diem;text-align:right}
+  .bt-bang-hs .bt-o-tt{grid-area:tt}.bt-bang-hs .bt-o-nut{grid-area:nut}
+  .bt-bang-hs td[colspan]{grid-column:1/-1}
+}
 .bt-hai{display:grid;gap:16px;width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}
 .bt-hai .bt-anh{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));max-height:75vh;overflow:auto}
 @media (max-width:760px){.bt-hai{grid-template-columns:minmax(0,1fr)}}
-.bt-tabs{display:flex;gap:8px;flex-wrap:wrap}
-.bt-moi{font-weight:800}
 
 .bt-man .btn[hidden]{display:none}
 .bt-cho{width:100%;display:flex;flex-direction:column;gap:8px;align-items:flex-start}

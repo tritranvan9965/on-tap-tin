@@ -1,5 +1,5 @@
 /* "Bài thi của em": hiển thị bài thi đã chấm (điểm từng mục, ảnh bài làm, thắc mắc). Dùng chung cho HS (index.html) và GV (gv.html).
-   Máy chủ chỉ trả bài của chính HS đang đăng nhập, và chỉ khi lớp đang được thầy/cô bật. */
+   Máy chủ chỉ trả bài của chính HS đang đăng nhập, và chỉ những bài thầy/cô đang bật cho lớp (mỗi bài một giờ tắt riêng). */
 const BaiThi = (() => {
   const { esc, so, goi } = Chung;
   const diem = n => n == null ? '–' : Number(n).toLocaleString('vi-VN', { maximumFractionDigits: 3 });
@@ -52,26 +52,39 @@ const BaiThi = (() => {
   }
 
   /* ---------- học sinh: tab "Bài thi của em" (danh sách bài đang được bật → xem bài → OKELA / Thắc mắc) ---------- */
-  let chon = '', hetLuc = 0, henTat = 0, anhNho = new Map(), anhCua = '';
-  const quen = () => { chon = ''; anhNho = new Map(); anhCua = ''; clearTimeout(henTat); dongAnh(); };
+  let chon = '', henTat = 0, anhNho = new Map(), anhCua = '', coMo = false;
+  /* tab "Bài thi của em" chỉ hiện khi có ít nhất một bài đang bật; khiDoi: vẽ lại menu */
+  const datCo = co => { if (co === coMo) return; coMo = co; api.khiDoi?.(); };
+  const quen = () => { chon = ''; anhNho = new Map(); anhCua = ''; clearTimeout(henTat); dongAnh(); datCo(false); };
   const dangO = () => typeof view !== 'undefined' && (view === 'bai_thi' || view === 'bai_thi_xem');
-  /* → danh sách bài đang xem được, [] nếu lớp đang tắt hoặc chưa có bài */
+  /* → danh sách bài đang xem được, [] nếu chưa bài nào được bật */
   async function tai() {
     const r = await goi('bai-thi');
     if (!r.mo) { quen(); return []; }
-    hetLuc = Date.now() + r.con_ms;
-    clearTimeout(henTat); henTat = setTimeout(() => hetGio('Đã hết giờ xem bài thi.'), Math.max(0, r.con_ms));
+    for (const x of r.ds) x.het_luc = Date.now() + x.con_ms;
+    datCo(true); henGio(r.ds);
     return r.ds;
   }
+  /* đang xem một bài thì hẹn đúng giờ tắt của bài đó, còn lại thì bài tắt sớm nhất */
+  function henGio(ds) {
+    clearTimeout(henTat);
+    const x = view === 'bai_thi_xem' && ds.find(b => b.ky === chon), het = x ? x.het_luc : Math.min(...ds.map(b => b.het_luc));
+    henTat = setTimeout(async () => {
+      if (x) return hetGio('Đã hết giờ xem bài thi.');
+      const con = ds.filter(b => b.het_luc > Date.now());
+      if (con.length) henGio(con); else datCo(false);
+      if (view === 'bai_thi') ve();
+    }, Math.max(0, het - Date.now()));
+  }
   function hetGio(thongBao) {
-    quen();
+    chon = ''; anhNho = new Map(); anhCua = ''; clearTimeout(henTat); dongAnh();
     if (dangO()) { view = 'bai_thi'; ve(); scrollTo(0, 0); toast(thongBao); }
   }
   const moBai = ky => { chon = ky; view = 'bai_thi_xem'; ve(); scrollTo(0, 0); };
   const theHtml = ds => ds.map((x, i) => `<button type="button" class="card card-link bt-the" data-bt="${i}"><span class="stack" style="gap:4px;align-items:flex-start"><b>${esc(x.ten_ky)}</b>${ttHtml(x.trang_thai)}</span>
     <b class="bt-so">${x.tong == null ? '–' : diem(x.tong)}<small>/10</small></b></button>`).join('');
   const noiThe = (box, ds) => box.querySelectorAll('[data-bt]').forEach(b => b.onclick = () => moBai(ds[+b.dataset.bt].ky));
-  /* lối tắt ở trang chủ: chỉ hiện khi lớp đang được bật và đã có bài của em */
+  /* lối tắt ở trang chủ: chỉ hiện khi có bài của em đang được bật */
   async function muc(box) {
     let ds; try { ds = await tai(); } catch (e) { return; }
     if (!box.isConnected || !ds.length) return;
@@ -98,7 +111,7 @@ const BaiThi = (() => {
     if (x.trang_thai === 'chua') goi('bai-thi/da-xem', { ky: x.ky }).catch(() => {});
     const cho = x.trang_thai === 'tm', oke = x.trang_thai === 'oke';
     goc.innerHTML = `<div class="bt-man stack" style="width:100%"><div class="stack" style="gap:4px"><button type="button" class="linkbtn" id="btVe">← Bài thi của em</button><h1>${esc(x.ten_ky)}</h1>
-        <span class="muted">${esc(ME.ten)} · ${esc(ME.lop)} · còn xem được khoảng ${Math.max(1, Math.ceil((hetLuc - Date.now()) / 6e4))} phút</span></div>
+        <span class="muted">${esc(ME.ten)} · ${esc(ME.lop)} · còn xem được khoảng ${Math.max(1, Math.ceil((x.het_luc - Date.now()) / 6e4))} phút</span></div>
       ${dauHtml(x)}
       ${x.thac_mac.length ? `<div class="stack" style="width:100%">${x.thac_mac.map(traLoiHtml).join('')}</div>` : ''}
       <h2>Ảnh bài làm</h2><div class="bt-anh" id="btAnh"></div>
@@ -126,5 +139,6 @@ const BaiThi = (() => {
   }
   if (typeof VIEW !== 'undefined') { VIEW.bai_thi = manDs; VIEW.bai_thi_xem = manXem; }
 
-  return { muc, quen, diem, ttHtml, TRANG_THAI, mucHtml, traLoiHtml, dauHtml, phanHtml, veAnh, dongAnh };
+  const api = { muc, quen, coBai: () => coMo, khiDoi: null, diem, ttHtml, TRANG_THAI, mucHtml, traLoiHtml, dauHtml, phanHtml, veAnh, dongAnh };
+  return api;
 })();

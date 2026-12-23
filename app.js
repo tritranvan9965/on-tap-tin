@@ -29,11 +29,12 @@ async function khoiDong() {
   $('#outBtn').onclick = () => { if (GV) phienGV(false); Chung.dangXuat(); ME = null; GV = null; bai = null; lam = null; HOSO = null; BaiThi.quen(); view = 'home'; ve(); };
   $('#inBtn').onclick = () => { view = 'dn'; ve(); scrollTo(0, 0); };
   $('#menuBtn').hidden = false;
+  BaiThi.khiDoi = veNav;
   ve();
 }
 function chuyen(v) { XemSlide.huy(); if (typeof gTimer !== 'undefined') { clearInterval(gTimer); if (GM && GM.pha === 'choi') { guiCho(GM, true); GM = null; } } view = v; lam = null; ve(); scrollTo(0, 0); }
 function veNav() {   // menu thay đổi theo trạng thái đăng nhập
-  const ml = ME ? [['home', 'Trang chủ'], ['hoc', 'Bài học'], ['bai_thi', 'Bài thi của em'], ['hs', 'Hồ sơ'], ['bv', 'Bảng vàng']] : [['home', 'Trang chủ'], ['hoc', 'Bài học']];
+  const ml = ME ? [['home', 'Trang chủ'], ['hoc', 'Bài học'], ...(BaiThi.coBai() || view === 'bai_thi' || view === 'bai_thi_xem' ? [['bai_thi', 'Bài thi của em']] : []), ['hs', 'Hồ sơ'], ['bv', 'Bảng vàng']] : [['home', 'Trang chủ'], ['hoc', 'Bài học']];
   const nav = $('#nav'); nav.hidden = ME && ME.doi_mk;
   const hien = view === 'game' && GM?.tap ? 'hoc' : ['lam', 'kq', 'chuanbi', 'game'].includes(view) ? 'home' : view === 'tk' ? 'hs' : view === 'bo' || view === 'bai_hoc' ? 'hoc' : view === 'bai_thi_xem' ? 'bai_thi' : view;
   nav.innerHTML = ml.map(([v, t]) => `<a class="tlink ${v === hien ? 'on' : ''}" href="#" data-v="${v}">${t}</a>`).join('') + (GV ? '<a class="tlink" href="gv.html" id="toiGV">Trang GV</a>' : '');
