@@ -9,7 +9,7 @@ const nhanh = fn => async (...a) => { try { return await fn(...a); } catch (e) {
 const MAN_BAI = ['bai1', 'luyen', 'goihs'];   // ba màn trong một bài của Dạy học
 async function khoiDong() {
   ME = await Chung.khoiPhuc(); if (ME && ME.vai !== 'gv') { Chung.dangXuat(); ME = null; }
-  document.querySelectorAll('.tlink').forEach(a => a.onclick = e => { e.preventDefault(); mau = null; lopGiao = null; chuyen(a.dataset.v); document.body.classList.remove('menu-open'); });
+  document.querySelectorAll('.tlink').forEach(a => a.onclick = e => { e.preventDefault(); mau = null; lopGiao = null; gdTab = 'ghi'; gdReset(); gdDongBang(); gdBaoDong(); chuyen(a.dataset.v); document.body.classList.remove('menu-open'); });
   $('#outBtn').onclick = () => { mcDong(); XemSlide.huy(); Chung.dangXuat(); ME = null; dhHS = null; dhDiem = {}; ve(); };
   const o = dhDoc('o', null); if (o && BAI_HOC.theo[o.bai]) { dhBai = o.bai; view = ['luyen', 'goihs'].includes(o.v) ? o.v : 'bai1'; }   // tải lại trang giữa buổi dạy thì quay về đúng bài
   $('#lmBtn').onclick = async () => { tq = null; dsBai = null; maus = null; dhHS = null; dhDiem = {}; const y = scrollY; await ve(); scrollTo(0, y); toast('Đã làm mới.'); };
