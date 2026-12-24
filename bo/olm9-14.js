@@ -1,0 +1,21 @@
+/* Bộ olm9-14: Bài 14. Giải quyết vấn đề. Câu hỏi lấy nguyên văn từ OLM của giáo viên (24/12/2026); có thể sửa tay (giữ nguyên cấu trúc, không đổi id). */
+KHO.them({
+  ma: "olm9-14",
+  ten: "Bài 14. Giải quyết vấn đề",
+  khoi: "9",
+  ky: "bai",
+  chude: [{"g":"1","ten":"Bài 14. Giải quyết vấn đề","y":["Giải quyết vấn đề là quá trình tìm cách vượt qua khó khăn để đạt được mục tiêu mong muốn từ những điều kiện đã có.","Quy trình giải quyết vấn đề gồm 5 bước: tìm hiểu vấn đề, phân tích vấn đề, lựa chọn giải pháp, thực hiện giải pháp và đánh giá kết quả.","Khi phân tích vấn đề, cần xác định rõ cái đã cho (dữ kiện, điều kiện) và cái cần đạt (mục tiêu, kết quả mong muốn).","Giải pháp có thể được mô tả tường minh bằng cách liệt kê các bước hoặc vẽ sơ đồ khối với các hình quy ước chuẩn."]}],
+  cau: [
+    {"id":"1","g":"1","label":"Câu 1","t":"mc","q":"Phương án nào sau đây nêu đúng số bước thường thực hiện để giải quyết vấn đề?","o":["#3.","#4.","#5.","#6."],"a":2},
+    {"id":"2","g":"1","label":"Câu 2","t":"mc","q":"Xác định những yếu tố đã cho và kết quả cần đạt là công việc cần thực hiện trong bước nào sau đây?","o":["Tìm hiểu vấn đề.","Phân tích vấn đề.","Lựa chọn giải pháp.","Thực hiện giải pháp."],"a":0},
+    {"id":"3","g":"1","label":"Câu 3","t":"mc","q":"Mô tả giải pháp một cách rõ ràng để không gây ra nhầm lẫn khi thực hiện là công việc cần thực hiện trong bước nào sau đây?","o":["Trình bày giải pháp.","Thực hiện giải pháp.","Phân tích vấn đề.","Tìm hiểu vấn đề."],"a":0},
+    {"id":"4","g":"1","label":"Câu 4","t":"mc","q":"Cho vấn đề sau: Bạn có một danh sách chứa tên của 10 học sinh trong lớp. Giáo viên muốn sắp xếp danh sách này theo thứ tự bảng chữ cái để dễ dàng điểm danh.\nPhương án nào sau đây nêu đúng kết quả thu được sau khi thực hiện bước Tìm hiểu vấn đề?","o":["Kết quả cần đạt là danh sách tên học sinh được sắp xếp theo thứ tự bảng chữ cái.","Đưa ra giải pháp là sử dụng hàm sắp xếp để sắp xếp danh sách tên học sinh theo bảng chữ cái.","Thu được đánh giá là giải pháp phù hợp cho bài toán cơ bản, không yêu cầu tối ưu.","Nhận định được rằng có thể chia nhỏ vấn đề trên thành 2 vấn đề nhỏ dễ giải quyết hơn."],"a":0},
+    {"id":"5","g":"1","label":"Câu 5","t":"mc","q":"Phương pháp giải quyết vấn đề không thể mô tả dưới dạng nào sau đây?","o":["Ngôn ngữ tự nhiên.","Liệt kê các bước.","Sơ đồ khối.","Sơ đồ tư duy."],"a":3},
+    {"id":"6","g":"1","label":"Câu 6","t":"mc","q":"Cho sơ đồ khối sau:\nPhương án nào sau đây nêu đúng vấn đề cần giải quyết?","o":["Tính trung bình cộng của 3 số a, b, c.","Tính tổng và trung bình cộng 3 số a, b, c.","Tính tổng của 3 số a, b, c.","Tính tổng, trung bình cộng và đưa ra thông báo."],"a":0,"img":"https://cdn3.olm.vn/upload/img/1230/img_2024-12-30_677238ac38e31.jpg"},
+    {"id":"7","g":"1","label":"Câu 7","t":"mc","q":"Xem xét từng khía cạnh của vấn đề, đưa ra nhận định để tìm cách giải quyết là công việc cần thực hiện trong bước nào sau đây?","o":["Phân tích vấn đề.","Tìm hiểu vấn đề.","Lựa chọn giải pháp.","Thực hiện giải pháp."],"a":0},
+    {"id":"8","g":"1","label":"Câu 8","t":"mc","q":"Cho 3 giải pháp sau:\nViệc đưa ra 3 giải pháp này nằm trong bước thực hiện nào sau đây của quá trình giải quyết vấn đề?","o":["Lựa chọn giải pháp.","Phân tích vấn đề.","Trình bày giải pháp.","Tìm hiểu vấn đề."],"a":0,"img":"https://cdn3.olm.vn/upload/img/1230/img_2024-12-30_677239c6344e8.jpg"},
+    {"id":"9","g":"1","label":"Câu 9","t":"mc","q":"Nhận định \"Vấn đề ở đây là robot tìm thấy Lối ra khỏi mê cung\" thuộc bước nào sau đây trong quá trình giải quyết vấn đề?","o":["Tìm hiểu vấn đề.","Phân tích vấn đề.","Thực hiện giải pháp.","Trình bày giải pháp."],"a":0},
+    {"id":"10","g":"1","label":"Câu 10","t":"mc","q":"Nội dung của bước tìm hiểu vấn đề chọn trường trung học phổ thông là","o":["phân tích một số trường trung học phổ thông dựa trên tiêu chí đã đặt ra.","thực hiện kế hoạch đã đề ra và đánh giá kết quả so với kì vọng ban đầu.","xác định các tiêu chí để đưa ra lựa chọn (vị trí, chương trình học, học phí,...).","xác định mức độ ưu tiên của từng tiêu chí và đánh giá sự phù hợp của trường."],"a":2},
+    {"id":"11","g":"1","label":"Câu 11","t":"mc","q":"Phương án nào sau đây là một cách mô tả thuật toán giải quyết vấn đề?","o":["Sơ đồ tư duy.","Sơ đồ khối.","Tóm tắt tiến trình.","Bài trình chiếu."],"a":1}
+  ]
+});

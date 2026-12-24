@@ -189,7 +189,7 @@ function mcVe() {
   m.innerHTML = `${dau(`<span class="pill">Câu ${L.i + 1}/${cau.length}</span>${L.giay && !hien ? '<span class="mc-dh num" role="timer"></span>' : ''}`,
     `${chuaLam ? '<button type="button" class="linkbtn" data-mc="doi">Chọn em khác</button>' : ''}<button type="button" class="btn mc-ket" data-mc="ket">■ Kết thúc</button>`)}
   <div class="mc-than"><p class="mc-hoi">${esc(q.q)}</p>
-    ${q.img ? `<img class="anh" src="${q.img}" alt="Hình của câu hỏi">` : ''}
+    ${[].concat(q.img || []).map((s, i) => `<img class="anh" src="${s}" alt="Hình ${i + 1} của câu hỏi">`).join('')}
     ${q.table ? `<div class="table-wrap"><table class="table">${q.table.map((h, n) => `<tr>${h.map(o => n ? `<td>${esc(o)}</td>` : `<th>${esc(o)}</th>`).join('')}</tr>`).join('')}</table></div>` : ''}
     ${q.t === 'multi' && !hien ? '<span class="muted">Chọn tất cả đáp án đúng rồi bấm "Trả lời".</span>' : ''}
     ${than}

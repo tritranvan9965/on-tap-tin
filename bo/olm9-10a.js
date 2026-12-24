@@ -1,0 +1,22 @@
+/* Bộ olm9-10a: Bài 10a. Sử dụng hàm COUNTIF. Câu hỏi lấy nguyên văn từ OLM của giáo viên (24/12/2026); có thể sửa tay (giữ nguyên cấu trúc, không đổi id). */
+KHO.them({
+  ma: "olm9-10a",
+  ten: "Bài 10a. Sử dụng hàm COUNTIF",
+  khoi: "9",
+  ky: "bai",
+  chude: [{"g":"1","ten":"Bài 10a. Sử dụng hàm COUNTIF","y":["Hàm COUNTIF dùng để đếm số ô tính trong vùng dữ liệu thỏa mãn một điều kiện cụ thể.","Cú pháp của hàm là =COUNTIF(range,criteria), trong đó range là vùng cần kiểm tra và criteria là điều kiện đếm.","Tiêu chí criteria có thể là số, chuỗi văn bản, biểu thức so sánh đặt trong dấu nháy kép hoặc tham chiếu đến một ô tính.","Khi sao chép công thức COUNTIF sang các ô khác, cần dùng địa chỉ tuyệt đối cho vùng range để vùng đếm không bị thay đổi."]}],
+  cau: [
+    {"id":"1","g":"1","label":"Câu 1","t":"mc","q":"Công thức đếm số ô trong vùng C2 đến C7 chứa giá trị số nhỏ hơn 50 là","o":["= COUNTIF(C2:C7,\"<50\")","= COUNTIF(C2.C7,\"<50\")","= COUNTIF(C2:C7,\"50\")","= COUNTIF(C2.C7,\"50\")"],"a":0},
+    {"id":"2","g":"1","label":"Câu 2","t":"mc","q":"Cho bảng tính sau.\nPhương án nào dưới đây là công thức đếm số ô tính có màu sắc sản phẩm bắt đầu bằng chữ H?","o":["=COUNTIF(D1:D10,H)","=COUNTIF(D4:D10,H)","=COUNTIF(D1:D10,\"H\")","=COUNTIF(D4:D10,\"H\")"],"a":3,"img":"https://cdn3.olm.vn/upload/img_teacher/0520/img_teacher_2024-05-20_664b59d9a760f.jpg"},
+    {"id":"3","g":"1","label":"Câu 3","t":"mc","q":"Phương án nào sau đây nêu đúng tác dụng của hàm COUNTIF?","o":["Đếm số ô tính thỏa mãn một điều kiện nào đó.","Đếm số ô trống trong một phạm vi nhất định.","Đếm tổng số ô tính trong một phạm vi.","Đếm số ô chứa giá trị cần tìm trong một phạm vi."],"a":0},
+    {"id":"4","g":"1","label":"Câu 4","t":"mc","q":"Công thức nào sau đây đếm số ô có giá trị lớn hơn 10 trong phạm vi từ A1 đến A10?","o":["=COUNTIF(A1:A10,\">10\")","=COUNTIF(A1:A10,\"10>\")","=COUNTIF(\">10\",A1:A10)","=COUNTIF(\"10>\",A1:A10)"],"a":0},
+    {"id":"5","g":"1","label":"Câu 5","t":"mc","q":"Cho bảng tính như sau:\nPhương án nào dưới đây nêu đúng kết quả tại ô có địa chỉ A9 khi nhập công thức =COUNTIF(C2:C8, “>12”)?","o":["5.","6.","4.","7."],"a":3,"img":"https://cdn3.olm.vn/upload/img_teacher/0817/img_teacher_2024-08-17_66c0b1d9a23a2.jpg"},
+    {"id":"6","g":"1","label":"Câu 6","t":"mc","q":"Cho trang tính như sau:\nHàm nào sau đây đếm số người giới tính nữ trong trang tính?","o":["=COUNTIF(B2:B8,\"Nữ\")","=COUNTIF(C2:C8,\"Nữ\")","=COUNTIF(C2:B8,\"Nữ\")","=COUNTIF(B2:B7,\"Nữ\")"],"a":0,"img":"https://cdn3.olm.vn/upload/img_teacher/0817/img_teacher_2024-08-17_66c0b26c8fac8.jpg"},
+    {"id":"7","g":"1","label":"Câu 7","t":"mc","q":"Phương án nào sau đây nêu đúng cú pháp của hàm COUNTIF?","o":["=COUNTIF(range,criteria)","=COUNTIF(range)","=COUNTIF(criteria)","=COUNTIF(range 1,range 2)"],"a":0},
+    {"id":"8","g":"1","label":"Câu 8","t":"mc","q":"Cho bảng tính sau:\nPhương án nào dưới đây là công thức đếm số người có họ bắt đầu bằng chữ “N”?","o":["=COUNTIF(A2:A8,\"N*\")","=COUNTIF(A2:A8,\"N\")","=COUNTIF(A2:A8,\"*N*\")","=COUNTIF(A2:A8,\"*N\")"],"a":0,"img":"https://cdn3.olm.vn/upload/img_teacher/0817/img_teacher_2024-08-17_66c0b47b434a1.jpg"},
+    {"id":"9","g":"1","label":"Câu 9","t":"mc","q":"Công thức nào dưới đây dùng để đếm các ô địa chỉ có giá trị giống ô địa chỉ D3 trong phạm vi xác định?","o":["=COUNTIF(A1:C8,D3)","=COUNTIF(A1:C8,\"D3\")","=COUNTIF(D3,A1:C8)","=COUNTIF(\"D3\",A1:C8)"],"a":0},
+    {"id":"10","g":"1","label":"Câu 10","t":"mc","q":"Công thức tại ô có địa chỉ B9 là: =COUNTIF(A1:A4, “>10”). Sao chép công thức này sang ô có địa chỉ D9 thu được công thức mới là phương án nào sau đây?","o":["=COUNTIF(A1:A4,\">10\")","=COUNTIF(B1:B4,\">10\")","=COUNTIF(C1:C4,\">10\")","=COUNTIF(D1:D4,\">10\")"],"a":2},
+    {"id":"11","g":"1","label":"Câu 11","t":"mc","q":"Cho bảng tính sau:\nCông thức nào dưới đây dùng để tính số nhân viên có lương trên 10 triệu đồng?","o":["=COUNTIF(D2:D8,\">10000000\")","=COUNTIF(D2:D8,>10000000)","=COUNTIF(\"D2:D8\",\">10000000\")","=COUNTIF(D2:D8 \">10000000\")"],"a":0,"img":"https://cdn3.olm.vn/upload/img_teacher/0817/img_teacher_2024-08-17_66c0b961c2491.jpg"},
+    {"id":"12","g":"1","label":"Câu 12","t":"mc","q":"Công thức nào sau đây dùng để đếm các ô địa chỉ chứa từ “No” trong phạm vi xác định?","o":["=COUNTIF(A2:A8,No)","=COUNTIF(A2:A8,\"No\")","=COUNTIF(\"A2:A8\",No)","=COUNTIF(\"A2:A8\",\"No\")"],"a":1}
+  ]
+});

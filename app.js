@@ -165,7 +165,7 @@ function theCau(q, c, r, i, khoa) {
   }
   return `<article class="card stack cau"><div class="row"><span class="kick">Câu ${i + 1}</span><span class="muted">Đề cương: ${q.label}</span>${dau}</div>
     <p class="hoi">${esc(q.q)}</p>
-    ${q.img ? `<img class="anh" src="${q.img}" alt="Hình của câu hỏi">` : ''}
+    ${[].concat(q.img || []).map((s, i) => `<img class="anh" src="${s}" alt="Hình ${i + 1} của câu hỏi">`).join('')}
     ${q.table ? `<div class="table-wrap"><table class="table">${q.table.map((h, n) => `<tr>${h.map(o => n ? `<td>${esc(o)}</td>` : `<th>${esc(o)}</th>`).join('')}</tr>`).join('')}</table></div>` : ''}
     ${than}</article>`;
 }

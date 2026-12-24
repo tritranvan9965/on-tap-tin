@@ -94,7 +94,7 @@ function veCauGame() {
   <div class="lt-strip g-ds" aria-label="Danh sách câu hỏi">${gDanhSach(g)}</div>
   <div class="g-top"><span class="pill">Câu ${g.i + 1}/${g.cau.length}</span><span class="g-diem num" id="gDiem">${so(g.diem)}</span><span class="pill warn" id="gChuoi">${g.chuoi > 1 ? '🔥 chuỗi ' + g.chuoi : 'Chuỗi 0'}</span></div>
   ${khong ? '<div class="g-clock g-khong"><span>Không giới hạn thời gian</span></div>' : `<div class="g-clock" role="timer" aria-label="Thời gian còn lại"><i id="gBar"></i><span class="num" id="gGiay">${giay}</span></div>`}
-  <article class="card stack cau"><p class="hoi">${esc(q.q)}</p>${q.img ? `<img class="anh" src="${q.img}" alt="Hình của câu hỏi">` : ''}
+  <article class="card stack cau"><p class="hoi">${esc(q.q)}</p>${[].concat(q.img || []).map((s, i) => `<img class="anh" src="${s}" alt="Hình ${i + 1} của câu hỏi">`).join('')}
     ${q.table ? `<div class="table-wrap"><table class="table">${q.table.map((h, n) => `<tr>${h.map(o => n ? `<td>${esc(o)}</td>` : `<th>${esc(o)}</th>`).join('')}</tr>`).join('')}</table></div>` : ''}
     ${multi ? '<span class="muted">Chọn tất cả đáp án đúng rồi bấm "Chốt".</span>' : ''}${tf ? '<span class="muted">Chọn Đúng hoặc Sai cho từng ý rồi bấm "Chốt". Phải đúng hết các ý mới được tính là đúng.</span>' : ''}
     ${tf ? `<div id="gTf">${q.o.map((t, k) => `<div class="yds"><span>${'abcd'[k]}) ${esc(t)}</span><span class="row"><button type="button" class="opt ds" data-tf="${k}" data-d="1" aria-pressed="false">Đúng</button><button type="button" class="opt ds" data-tf="${k}" data-d="0" aria-pressed="false">Sai</button></span></div>`).join('')}</div>` : ''}
