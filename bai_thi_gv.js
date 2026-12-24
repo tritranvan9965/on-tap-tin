@@ -9,7 +9,8 @@ const TraBai = (() => {
   let locNam = '', locKhoi = '', locTT = '', moNap = false, kqNap = '', dangNap = '', dongHo = 0, lan = 0;
 
   const lui = fn => async (...a) => { try { return await fn(...a); } catch (e) { if (e.het) return ve(); toast(e.message); } };
-  const conChu = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const conChu = ms => { const s = Math.ceil(ms / 1000), hai = n => String(n).padStart(2, '0'); return s >= 3600 ? `${Math.floor(s / 3600)} giờ ${hai(Math.floor(s / 60) % 60)} phút` : `${Math.floor(s / 60)}:${hai(s % 60)}`; };
+  const denHetNgay = () => Math.ceil((new Date().setHours(23, 59, 59, 999) - Date.now()) / 6e4);   // số phút còn lại của hôm nay
   const soSanh = (a, b) => a.localeCompare(b, 'vi', { numeric: true });
   const khoa = (ky, lop) => ky + '|' + lop;
   const conMs = (ky, lop) => Math.max(0, (D.mo[khoa(ky, lop)] || 0) - Date.now());
@@ -164,18 +165,18 @@ const TraBai = (() => {
       const lop = h.dataset.lop, o_ = h.querySelector('.bt-o-xem'), con = conMs(b.ky, lop);
       o_.dataset.mo = con ? '1' : '';
       o_.innerHTML = con ? `<div class="bt-xem"><span class="pill ok">Đang mở · còn <span class="bt-con">${conChu(con)}</span></span><button type="button" class="btn btn-ghost btn-sm" data-tat>Tắt</button></div>`
-        : `<div class="bt-xem"><select class="input" aria-label="Thời lượng cho lớp ${esc(lop)}">${[15, 30, 45, 60, 90, 120].map(p => `<option value="${p}" ${p === 45 ? 'selected' : ''}>${p} phút</option>`).join('')}</select><button type="button" class="btn btn-primary btn-sm" data-bat>Bật</button></div>`;
+        : `<div class="bt-xem"><select class="input" aria-label="Thời lượng cho lớp ${esc(lop)}">${[15, 30, 45, 60, 90, 120].map(p => `<option value="${p}" ${p === 45 ? 'selected' : ''}>${p} phút</option>`).join('')}<option value="het">Đến hết hôm nay</option></select><button type="button" class="btn btn-primary btn-sm" data-bat>Bật</button></div>`;
       const dat = phut => lui(async e => {
         e.target.disabled = true;
         try {
           const r = await goi('gv/bai-thi/mo', { ky: b.ky, lop, phut: phut() });
           D && (D.mo[khoa(b.ky, lop)] = Date.now() + r.con_ms);
           if (h.isConnected) veXem(h);
-          toast(r.con_ms ? `Đã bật cho ${lop} trong ${r.con_ms / 6e4} phút.` : `Đã tắt ${lop}.`);
+          toast(!r.con_ms ? `Đã tắt ${lop}.` : r.con_ms > 120 * 6e4 ? `Đã bật cho ${lop}, còn ${conChu(r.con_ms)}.` : `Đã bật cho ${lop} trong ${r.con_ms / 6e4} phút.`);
         } finally { e.target.disabled = false; }
       });
       if (con) o_.querySelector('[data-tat]').onclick = dat(() => 0);
-      else o_.querySelector('[data-bat]').onclick = dat(() => +o_.querySelector('select').value);
+      else o_.querySelector('[data-bat]').onclick = dat(() => { const v = o_.querySelector('select').value; return v === 'het' ? denHetNgay() : +v; });
     };
     hang.forEach(h => { veXem(h); h.querySelector('[data-mo-lop]').onclick = () => { locTT = ''; di({ v: 'lop', ky: b.ky, lop: h.dataset.lop, ten: b.ten_ky }); scrollTo(0, 0); }; });
     dongHo = setInterval(() => {

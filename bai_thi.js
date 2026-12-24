@@ -116,7 +116,7 @@ const BaiThi = (() => {
     if (x.trang_thai === 'chua') goi('bai-thi/da-xem', { ky: x.ky }).catch(() => {});
     const cho = x.trang_thai === 'tm', oke = x.trang_thai === 'oke';
     goc.innerHTML = `<div class="bt-man stack" style="width:100%"><div class="stack" style="gap:4px"><button type="button" class="linkbtn" id="btVe">← Bài thi của em</button><h1>${esc(x.ten_ky)}</h1>
-        <span class="muted">${esc(ME.ten)} · ${esc(ME.lop)} · còn xem được khoảng ${Math.max(1, Math.ceil((x.het_luc - Date.now()) / 6e4))} phút</span></div>
+        <span class="muted">${esc(ME.ten)} · ${esc(ME.lop)} · ${x.het_luc - Date.now() > 120 * 6e4 ? `xem được đến ${new Date(x.het_luc).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} hôm nay` : `còn xem được khoảng ${Math.max(1, Math.ceil((x.het_luc - Date.now()) / 6e4))} phút`}</span></div>
       ${dauHtml(x)}
       ${x.thac_mac.length ? `<div class="stack" style="width:100%">${x.thac_mac.map(traLoiHtml).join('')}</div>` : ''}
       <h2>Ảnh bài làm</h2><div class="bt-anh" id="btAnh"></div>
