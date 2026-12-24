@@ -36,7 +36,7 @@ VIEW.game = function veGame() {
 async function veChuanBi(b) {
   const gi = b.khong_gio ? 'Không giới hạn thời gian cho mỗi câu (không có thưởng tốc độ).' : `Mỗi câu có <b>${b.giay} giây</b> (câu đúng/sai nhiều ý: <b>${b.giay_tf} giây</b>).`;
   $('#thanh').innerHTML = '';
-  $('#view').innerHTML = `<div class="stack"><span class="kick">${esc(tenKy(b.bo))} · ${esc(TEN_KHOI[b.khoi])}</span><h1>${esc(b.tieu_de)}</h1></div>
+  $('#view').innerHTML = `<div class="stack"><span class="kick">${esc(tenKy(b.bo, b.tieu_de))} · ${esc(TEN_KHOI[b.khoi])}</span><h1>${esc(b.tieu_de)}</h1></div>
   <div class="card stack" style="width:100%"><h3>Luật chơi</h3><ul class="luat">
     <li>${gi}</li>
     <li>Đúng càng nhanh càng nhiều điểm: <b>500</b> điểm + tối đa <b>500</b> điểm tốc độ. Đúng liên tiếp được thưởng thêm (đến +300).</li>

@@ -1,7 +1,7 @@
 /* Ôn tập Tin học (học sinh): đăng nhập → chỉ làm các bài thầy/cô đã giao → máy chủ chấm điểm và lưu mọi lượt làm. */
 const VAO_NHANH = true;              // TẠM THỜI: chọn lớp → chọn tên là vào, không mật khẩu (đặt false + đặt VAO_NHANH=false ở may-chu/src/index.js để bắt mật khẩu lại)
 const HIEN_DAP_AN = true;            // đổi thành false nếu chỉ muốn báo câu đúng/sai, không lộ đáp án
-const TEN_KHOI = KHO.TEN_KHOI, tenKy = bo => KHO.KY[KHO.theo[bo]?.ky] || '';
+const TEN_KHOI = KHO.TEN_KHOI, tenKy = (bo, td) => /làm thêm/i.test(td) ? 'Điểm thường xuyên' : KHO.KY[KHO.theo[bo]?.ky] || '';   // bài làm thêm: không gắn nhãn kì thi kẻo HS tưởng là điểm HK
 const { $, esc, so, gio, goi } = Chung;
 const VIEW = {};   // các màn khác (ho_so.js, game.js) tự đăng ký vào đây
 
@@ -100,7 +100,7 @@ function theBai(b) {
   else if (qua && !b.co_the_lam) pill = '<span class="pill no">Quá hạn</span>';
   const nut = b.dang_lam ? `<button class="btn btn-primary btn-sm" data-lam="${b.id}">Chơi tiếp</button>`
     : b.co_the_lam ? `<button class="btn btn-primary btn-sm" data-lam="${b.id}">${b.da_nop ? 'Chơi lại' : 'Vào chơi'}</button>` : '';
-  return `<div class="card stack bai k-${b.khoi} ${b.trang_thai === 'mo' && !b.da_nop && nh.cls ? 'u-' + nh.cls : ''}"><span class="kick">${esc(tenKy(b.bo))} · ${esc(TEN_KHOI[b.khoi])}</span><h3>${esc(b.tieu_de)}</h3>
+  return `<div class="card stack bai k-${b.khoi} ${b.trang_thai === 'mo' && !b.da_nop && nh.cls ? 'u-' + nh.cls : ''}"><span class="kick">${esc(tenKy(b.bo, b.tieu_de))} · ${esc(TEN_KHOI[b.khoi])}</span><h3>${esc(b.tieu_de)}</h3>
     <span class="muted">${b.so_cau ? b.so_cau + ' câu' : 'Cả bộ câu của bài'} · ${b.khong_gio ? 'không giới hạn giờ' : b.giay + ' giây/câu'} · Đã làm ${b.da_lam}${b.so_lan ? '/' + b.so_lan : ''} lần${b.so_lan ? '' : ' · làm không giới hạn'}${b.da_nop && b.cach_tinh === 'cao' ? ' · tính điểm cao nhất' : b.da_nop && b.cach_tinh === 'cuoi' ? ' · tính lần cuối' : ''}</span>
     <div class="row">${pill}${b.trang_thai === 'mo' && !b.da_nop || nh.cls === 'no' ? `<span class="pill ${nh.cls}">${nh.text}</span>` : ''}${b.lan_cuoi?.tre ? '<span class="pill warn">Nộp trễ</span>' : ''}</div>
     <div class="row">${nut}${b.da_nop ? `<button class="btn btn-ghost btn-sm" data-xem="${b.lan_cuoi.id}">Xem lần gần nhất</button>` : ''}${!nut && !b.da_nop && b.trang_thai === 'mo' ? '<span class="muted">Nhờ thầy/cô cho làm thêm.</span>' : ''}${!b.co_the_lam && b.da_nop && b.trang_thai === 'mo' && con <= 0 ? '<span class="muted">Hết lượt. Muốn làm lại, nhờ thầy/cô.</span>' : ''}</div></div>`;
