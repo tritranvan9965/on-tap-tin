@@ -138,7 +138,7 @@ function chonCau(c, b) {
 }
 
 /* ---------- màn chiếu: trả lời → điểm → Gửi KQ / Bỏ KQ ---------- */
-function mcDong(giuToanMan) { clearInterval(mcDem); dhDongGame(); gdDongBang(); gdBaoDong(); document.querySelector('.mc')?.remove(); if (!giuToanMan && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+function mcDong(giuToanMan) { clearInterval(mcDem); TroCau.dung(); dhDongGame(); gdDongBang(); gdBaoDong(); document.querySelector('.mc')?.remove(); document.body.classList.remove('has-stage'); if (!giuToanMan && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
 function mcThoat() { mcDong(true); document.body.style.overflow = ''; gdTab = 'ghi'; chuyen(mcVeDau); }   // đóng màn làm bài, về màn đã gọi em đó
 function mcMo() {
   mcDong(true);
@@ -155,16 +155,17 @@ function mcDaTraLoi(L, q) {
   return q.t === 'multi' ? !!r?.length : r != null;
 }
 function mcVe() {
-  clearInterval(mcDem);
+  clearInterval(mcDem); TroCau.dung();
   const m = document.querySelector('.mc'), L = dhDoc('luot', null); if (!m) return; if (!L) return mcThoat();
   const luu = () => dhLuu('luot', L);
   const cau = L.cau.map(id => KHO.cau(L.bo, id)).filter(Boolean);
   if (L.pha !== 'xong') L.pha = 'hoi';
   if (L.pha === 'hoi' && !cau[L.i]) { L.pha = 'xong'; luu(); }
   const chuaLam = !Object.keys(L.tl).length && !Object.keys(L.hien).length && !L.i;
-  const dau = (giua, nut) => `<div class="mc-dau"><div class="mc-ten">${esc(L.ten)}<small>Lớp ${esc(L.lop)} · ${esc(BAI_HOC.ten(L.bai))}</small></div>${giua || ''}
+  const dau = (giua, nut) => `<div class="mc-dau"><div class="mc-ten">${esc(L.ten)}<small>Lớp ${esc(L.lop)} · ${esc(BAI_HOC.ten(L.bai))}</small></div>${giua || ''}${TroCau.o()}
     <button type="button" class="linkbtn" data-mc="full" title="Toàn màn hình" aria-label="Toàn màn hình">⛶</button><button type="button" class="linkbtn" data-mc="an">Tạm ẩn</button>${nut || ''}</div>`;
   const chung = () => {
+    m.querySelector('[data-mc="tro"]').onchange = e => { dhLuu('trocau', e.target.value); mcVe(); };
     m.querySelector('[data-mc="an"]').onclick = mcThoat;
     m.querySelector('[data-mc="full"]').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
   };
@@ -189,13 +190,15 @@ function mcVe() {
   m.innerHTML = `${dau(`<span class="pill">Câu ${L.i + 1}/${cau.length}</span>${L.giay && !hien ? '<span class="mc-dh num" role="timer"></span>' : ''}`,
     `${chuaLam ? '<button type="button" class="linkbtn" data-mc="doi">Chọn em khác</button>' : ''}<button type="button" class="btn mc-ket" data-mc="ket">■ Kết thúc</button>`)}
   <div class="mc-than"><p class="mc-hoi">${esc(q.q)}</p>
-    ${[].concat(q.img || []).map((s, i) => `<img class="anh" src="${s}" alt="Hình ${i + 1} của câu hỏi">`).join('')}
+    ${[].concat(q.img || []).map((s, i, a) => `${a.length > 1 ? `<small class="anh-so">Hình ${i + 1}</small>` : ''}<img class="anh" src="${s}" alt="Hình ${i + 1} của câu hỏi">`).join('')}
     ${q.table ? `<div class="table-wrap"><table class="table">${q.table.map((h, n) => `<tr>${h.map(o => n ? `<td>${esc(o)}</td>` : `<th>${esc(o)}</th>`).join('')}</tr>`).join('')}</table></div>` : ''}
     ${q.t === 'multi' && !hien ? '<span class="muted">Chọn tất cả đáp án đúng rồi bấm "Trả lời".</span>' : ''}
     ${than}
     <div class="mc-chan">${hien ? `<span class="mc-kq ${p === 1 ? 'ok' : 'no'}" role="status">${p === 1 ? '✓ Đúng!' : r == null ? '✗ Hết giờ' : p > 0 ? '✗ Đúng một phần' : '✗ Chưa đúng'}</span><button type="button" class="btn btn-primary btn-lg" data-mc="tiep">${L.i + 1 < cau.length ? 'Câu tiếp →' : 'Xem điểm →'}</button>`
       : q.t !== 'mc' ? `<button type="button" class="btn btn-primary btn-lg" data-mc="traloi" ${duNut ? '' : 'disabled'}>Trả lời</button>` : ''}</div></div>`;
   chung();
+  m.classList.remove('xong');
+  TroCau.ve(m, { L, cau, q, luu });
   m.querySelector('[data-mc="doi"]')?.addEventListener('click', () => { dhHuyLuot(); mcThoat(); });
   m.querySelector('[data-mc="ket"]').onclick = () => {
     const ketThuc = () => { const x = dhDoc('luot', null); if (!x) return; x.pha = 'xong'; dhLuu('luot', x); mcVe(); m.scrollTop = 0; };
@@ -225,6 +228,8 @@ function mcKetQua(m, L, cau, dau, chung) {
     <div class="mc-chan" style="justify-content:center"><label for="mcNhap" class="muted">Điểm chuyên cần (0-10, sửa được)</label><input id="mcNhap" class="mc-nhap num" type="number" min="0" max="10" step="0.1" value="${L.diem ?? tinh}"></div>
     <div class="mc-chan" style="justify-content:center"><button type="button" class="btn btn-primary btn-lg" data-mc="gui">✓ Gửi KQ</button><button type="button" class="btn btn-ghost btn-lg" data-mc="bo">Bỏ KQ này</button></div></div>`;
   chung();
+  m.classList.add('xong');
+  TroCau.ve(m, { L, cau, xong: true, luu: () => dhLuu('luot', L) });
   const nutGui = m.querySelector('[data-mc="gui"]'), nutBo = m.querySelector('[data-mc="bo"]');
   m.querySelector('#mcNhap').oninput = e => { L.diem = e.target.value; dhLuu('luot', L); };
   nutBo.onclick = () => hop('Bỏ kết quả này?', `<p>Không lưu điểm của <b>${esc(L.ten)}</b>, em trở lại danh sách.</p>`, 'Bỏ KQ', () => { dhHuyLuot(); mcThoat(); });

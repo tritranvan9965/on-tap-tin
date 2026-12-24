@@ -73,6 +73,58 @@ const TRO_CHON = [
     };
     buoc();
   } },
+  { ma: 'hop', bieu: '🎁', ten: 'Đập hộp quà', tuBam: true, choi(san, { ds, em }, het) {
+    const n = Math.min(9, Math.max(3, ds.length));
+    san.innerHTML = `<div class="tro-the-hop"><p class="muted">Mời một bạn chọn hộp quà để đập.</p><div class="tro-qua">${Array.from({ length: n }, (_, i) =>
+      `<button type="button" class="tro-hopqua" style="--i:${i}" aria-label="Hộp quà ${i + 1}"><span class="qua" aria-hidden="true">🎁</span><b class="num">${i + 1}</b></button>`).join('')}</div></div>`;
+    let xong = false;
+    san.querySelectorAll('.tro-hopqua').forEach(x => x.onclick = () => {
+      if (xong) return; xong = true; const it = itChuyenDong();
+      x.parentNode.classList.add('da-chon'); x.classList.add('rung');
+      troHen(() => {
+        x.classList.remove('rung'); x.classList.add('no'); x.removeAttribute('aria-label');
+        x.innerHTML = `<span class="phao" aria-hidden="true">🎉</span><span class="ten">${esc(em.ten)}</span>`;
+        troHen(het, it ? 600 : 1500);
+      }, it ? 0 : 600);
+    });
+  } },
+  { ma: 'gap', bieu: '🕹️', ten: 'Gắp thú', choi(san, { ds, em }, het) {
+    const tay = nhomChoi(ds, em, matchMedia('(max-width: 640px)').matches ? 5 : 7), n = tay.length, w = tay.findIndex(h => h.id === em.id);
+    san.innerHTML = `<div class="tro-gap" style="--n:${n}"><div class="ray"></div><div class="can"><i class="day"></i><span class="kep" aria-hidden="true"><svg viewBox="0 0 60 40"><path d="M30 0 V10 M12 38 Q4 20 18 12 H42 Q56 20 48 38" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></span></div>
+      <div class="bong-hang">${tay.map((h, i) => `<div class="bong m${i % 4}"><span>${h.stt != null ? `<b class="num">${h.stt}</b>` : ''}${esc(tenGoi(h))}</span></div>`).join('')}</div></div>`;
+    const can = san.querySelector('.can'), bong = san.querySelectorAll('.bong')[w], dich = (w + .5) / n, NGAN = 14, DAI = 146;
+    const muot = t => t * t * (3 - 2 * t);
+    troChay(can, 4600, t => {
+      /* 0 → .62: chạy qua lại rồi dừng trên quả bóng của em; .62 → .8: thả cần; .8 → 1: kéo bóng lên */
+      const a = Math.min(1, t / .62), lac = .5 + .42 * Math.sin(a * Math.PI * 5);
+      can.style.left = (lac + (dich - lac) * muot(Math.max(0, (a - .55) / .45))) * 100 + '%';
+      const tha = muot(Math.max(0, Math.min(1, (t - .62) / .18))), keo = muot(Math.max(0, (t - .8) / .2)), dai = NGAN + (DAI - NGAN) * tha * (1 - keo * .8);
+      can.style.setProperty('--dai', dai + 'px');
+      if (keo > 0) { bong.classList.add('duoc'); bong.style.transform = `translateY(${-(DAI - dai)}px)`; }
+    }, het);
+  } },
+  { ma: 'so', bieu: '🔢', ten: 'Số may mắn', choi(san, { ds, em }, het) {
+    const co = ds.filter(h => h.stt != null), lay = () => co.length ? co[ngauNhien(co.length)].stt : ds[ngauNhien(ds.length)].ten;
+    san.innerHTML = `<div class="tro-so"><span class="xx" aria-hidden="true">🎲</span><div class="o num"></div><p class="ten"> </p></div>`;
+    const o = san.querySelector('.o'), ten = san.querySelector('.ten'), xx = san.querySelector('.xx'); let k = 0;
+    const buoc = () => {
+      if (!o.isConnected) return;
+      if (++k > 24) {
+        o.textContent = em.stt ?? '★'; o.classList.add('trung'); xx.classList.add('dung');
+        ten.textContent = (em.stt != null ? 'Số ' + em.stt + ' là ' : '') + em.ten;
+        return troHen(het, 1600);
+      }
+      o.textContent = lay(); troHen(buoc, 50 + k * k * 0.55);
+    };
+    buoc();
+  } },
+  { ma: 'chidinh', bieu: '👉', ten: 'Bạn chỉ định bạn', tuBam: true, choi(san, { ds, em, truoc }, het) {
+    const n = Math.min(9, Math.max(3, ds.length));
+    san.innerHTML = `<div class="tro-the-hop"><p class="tro-moi">${truoc ? `Mời <b>${esc(truoc.ten)}</b> chọn một ô bí mật cho bạn tiếp theo.` : 'Mời một bạn chọn một ô bí mật.'}</p><div class="tro-the bimat">${Array.from({ length: n }, (_, i) =>
+      `<button type="button" class="tro-mot" style="--i:${i}" aria-label="Ô bí mật ${i + 1}"><span class="up">❓</span><span class="ngua">${esc(em.ten)}</span></button>`).join('')}</div></div>`;
+    let xong = false;
+    san.querySelectorAll('.tro-mot').forEach(x => x.onclick = () => { if (xong) return; xong = true; x.parentNode.classList.add('da-chon'); x.classList.add('lat'); troHen(het, itChuyenDong() ? 600 : 1500); });
+  } },
 ];
 
 function dhDongGame() { troDung(); document.querySelector('.dh-game')?.remove(); document.body.style.overflow = ''; }
@@ -114,7 +166,7 @@ function dhMoGame(lop) {
     if (ds.length < 2 || (itChuyenDong() && !tro.tuBam)) return het();
     chan.innerHTML = '<button type="button" class="linkbtn" data-g="qua">Bỏ qua ⏭</button>';
     chan.firstChild.onclick = het;
-    tro.choi(san, { ds, em }, het);
+    tro.choi(san, { ds, em, truoc: dsLop(lop).find(h => h.id === b.goi[b.goi.length - 1]) }, het);
   };
   nutTro.forEach(x => x.onclick = () => choi(TRO_CHON.find(t => t.ma === x.dataset.tro)));
   nutTro.find(x => x.dataset.tro === truoc).focus();

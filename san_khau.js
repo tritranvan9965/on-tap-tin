@@ -89,13 +89,13 @@ const SanKhau = (() => {
     d.innerHTML = `<span class="g-svg">${svg}</span><small class="g-chn"></small>`; d.querySelector('.g-chn').textContent = label;
     if (extra) d.appendChild(extra); return d;
   }
-  function el(hero, pet, ten) {
+  function el(hero, pet, ten, nhan) {   // nhan: nhãn dưới Trò (trang GV: ME là giáo viên nên phải truyền tên học sinh)
     if (!dangBat()) { document.body.classList.remove('has-stage'); return null; }
     ST.hero = hero || ST.hero; ST.pet = pet || ''; ST.ten = ten || ST.ten;
     const now = Date.now(), root = document.createElement('div'); root.className = 'g-stage'; root.id = 'gstage';
     const dust = document.createElement('span'); dust.className = 'g-dust'; dust.setAttribute('aria-hidden', 'true'); dust.textContent = '💨';
     root.appendChild(nodeEl('thay', thaySVG(ST.thay), 'Thầy', dust));
-    const tenHS = (typeof ME !== 'undefined' && ME && (ME.ten || '').trim()) || ST.ten;     // nhãn dưới nhân vật = tên học sinh (không phải tên nhân vật)
+    const tenHS = nhan || (typeof ME !== 'undefined' && ME && (ME.ten || '').trim()) || ST.ten;     // nhãn dưới nhân vật = tên học sinh (không phải tên nhân vật)
     const tro = nodeEl('tro', heroSVG(ST.hero, ST.tro), tenHS || (typeof HEROES !== 'undefined' && HEROES[ST.hero]) || 'Trò');
     if (tenHS) tro.querySelector('.g-chn').title = tenHS; root.appendChild(tro);
     if (ST.pet && typeof PETS !== 'undefined' && PETS[ST.pet]) {
@@ -149,12 +149,12 @@ const SanKhau = (() => {
   }
   function react(f) {                      // sau khi chốt câu: f = { ok, streak, fast, timeout, late, lost }
     if (!dangBat()) return;
-    const st = $('#gstage');
+    const st = $('#gstage'), k0 = ST.key, sau = (fn, ms) => setTimeout(() => { if (ST.key === k0) fn(); }, ms);   // qua câu khác thì bỏ diễn biến cũ
     if (f.ok) {
       ST.okRun++; ST.badRun = 0;
       pose('tro', 'happy'); pose('thay', 'cheer');
       const t = f.streak >= 10 ? 'Thầy chịu em rồi! 🙇' : f.streak >= 5 ? 'Thầy cất gậy đây… 😅' : f.streak >= 3 ? 'Đang bùng cháy! 🔥' : f.fast ? 'Nhanh như chớp! ⚡' : pick(LINES.ok);
-      say('thay', t, 3500); setTimeout(() => say('tro', pick(ST.okRun >= 3 ? LINES.troGenius : LINES.troOk), 2500), 500);
+      say('thay', t, 3500); sau(() => say('tro', pick(ST.okRun >= 3 ? LINES.troGenius : LINES.troOk), 2500), 500);
       return;
     }
     ST.badRun++; ST.okRun = 0;
@@ -176,11 +176,11 @@ const SanKhau = (() => {
       if (du) du.animate([{ opacity: 0, transform: 'translateX(0)' }, { opacity: .9, offset: .3 }, { opacity: 0, transform: 'translateX(-70px)' }], { duration: run });
     }
     if (st) { st.classList.remove('fx-bonk', 'hit'); void st.offsetWidth; st.classList.add('fx-bonk'); }
-    setTimeout(() => { pose('thay', 'swing'); pose('tro', 'bonk'); bonkSound(); if (st) st.classList.add('hit'); }, run);
+    sau(() => { pose('thay', 'swing'); pose('tro', 'bonk'); bonkSound(); if (st) st.classList.add('hit'); }, run);
     const noiSai = f.timeout ? 'Hết giờ rồi!' : f.late ? 'Đúng mà chậm quá!' : f.lost >= 3 ? `Tiếc chuỗi ${f.lost} câu quá!` : pick(LINES.bad);
-    setTimeout(() => { if (ST.thay === 'swing') pose('thay', 'raise'); }, run + hold);
-    setTimeout(() => { if (ST.thay === 'raise' || ST.thay === 'swing') pose('thay', 'idle'); say('thay', noiSai, 3200); }, run + hold + back);
-    setTimeout(() => { if (ST.tro !== 'bonk') return; pose('tro', 'worry'); say('tro', pick(ST.badRun >= 2 ? LINES.troSad : LINES.troBad), 2600); }, run + hold + back + 250);
+    sau(() => { if (ST.thay === 'swing') pose('thay', 'raise'); }, run + hold);
+    sau(() => { if (ST.thay === 'raise' || ST.thay === 'swing') pose('thay', 'idle'); say('thay', noiSai, 3200); }, run + hold + back);
+    sau(() => { if (ST.tro !== 'bonk') return; pose('tro', 'worry'); say('tro', pick(ST.badRun >= 2 ? LINES.troSad : LINES.troBad), 2600); }, run + hold + back + 250);
   }
   function end(key, pct) {                 // màn kết quả: pct = % câu đúng (0–100)
     if (ST.key === key) return;
